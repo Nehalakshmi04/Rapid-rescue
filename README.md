@@ -29,7 +29,17 @@ Rapid Rescue is an emergency response and volunteer coordination platform. A per
 
 When a request is created the server runs a MongoDB `$near` query on volunteer locations within `MATCH_RADIUS_METERS` (10 km by default). A volunteer is matched only if they are verified, not blocked, online, not already on a mission, have not declined this request, and have the request's skill (or no skills set, meaning "any"). Results are nearest first; each match gets a live Socket.IO alert and an in-app notification. Accepting is atomic, so only one volunteer can win a request. The requester or an admin can widen the radius.
 
-## Run it locally
+## Quickest local run (no MongoDB install needed)
+
+```bash
+npm install
+npm run build      # builds the React app once
+npm run local      # uses your MongoDB if one is running, otherwise starts a built-in one
+```
+
+Open http://localhost:5000 and sign in with the demo accounts below. Data is kept in `.localdb/`.
+
+## Run it locally (development mode)
 
 Requirements: Node.js 18+ and MongoDB (local install or a free MongoDB Atlas cluster).
 

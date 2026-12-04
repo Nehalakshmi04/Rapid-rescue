@@ -10,7 +10,8 @@
     "seed:demo": "node scripts/seed.js --demo",
     "client": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend install && npm --prefix frontend run build",
-    "test": "node --test --test-force-exit tests/*.test.js"
+    "test": "node --test --test-force-exit tests/*.test.js",
+    "local": "node scripts/local.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -28,6 +29,7 @@
     "stripe": "^13.2.0"
   },
   "devDependencies": {
+    "mongodb-memory-server": "^11.4.0",
     "nodemon": "^3.0.1",
     "socket.io-client": "^4.8.4"
   },
