@@ -259,7 +259,7 @@ const VolunteerDashboard = () => {
                 <MapView markers={missionMarkers} route={missionRoute} onRouteInfo={setRoute} fitToMarkers className="h-[380px] w-full rounded-lg border" />
                 <div className="mt-3 grid grid-cols-3 gap-3 text-center">
                   <div className="rounded-lg bg-slate-50 p-2"><p className="text-lg font-bold">{route ? formatDuration(route.duration) : myPos && target ? formatDistance(haversine(myPos, target)) : '—'}</p><p className="text-xs text-slate-500">{route ? 'ETA' : 'distance'}</p></div>
-                  <div className="rounded-lg bg-slate-50 p-2"><p className="text-lg font-bold">{route ? formatDistance(route.distance) : '—'}</p><p className="text-xs text-slate-500">by road</p></div>
+                  <div className="rounded-lg bg-slate-50 p-2"><p className="text-lg font-bold">{route ? formatDistance(route.distance) : '—'}</p><p className="text-xs text-slate-500">{route?.source === 'straight' ? 'straight line' : 'by road'}</p></div>
                   <div className="rounded-lg bg-slate-50 p-2"><p className="text-lg font-bold">{timeAgo(mission.createdAt).replace(' ago', '')}</p><p className="text-xs text-slate-500">since SOS</p></div>
                 </div>
               </div>

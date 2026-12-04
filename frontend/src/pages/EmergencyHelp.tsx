@@ -90,7 +90,7 @@ const EmergencyHelp = () => {
     <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-orange-50">
       <Header />
       <div className="container mx-auto max-w-5xl px-4 py-8">
-        <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="text-3xl font-bold text-red-600 md:text-4xl">Request emergency help</h1>
             <p className="mt-1 text-gray-600">Nearby verified volunteers are alerted the moment you send this.</p>
