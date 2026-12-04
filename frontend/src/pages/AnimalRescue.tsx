@@ -97,7 +97,7 @@ const AnimalRescue = () => {
         (position)  => {
           toast({
             title: "Animal Rescue Alert Sent!",
-            description: Your rescue request has been sent to nearby volunteers. Location: ${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)},
+            description: `Your rescue request has been sent to nearby volunteers. Location: ${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}`,
           });
           
           // Clear form
@@ -126,7 +126,7 @@ const AnimalRescue = () => {
   };
 
   const handleQuickCall = (number: string) => {
-    window.open(tel:${number}, '_self');
+    window.open(`tel:${number}`, '_self');
   };
 
   return (

@@ -1,24 +1,10 @@
-// api.js
-const BASE_URL = 'http://localhost:3000';
+// Kept for backwards compatibility with older imports. New code uses src/lib/api.ts.
+import { get, post } from './lib/api';
 
 export async function postData(endpoint, data) {
-  const res = await fetch(`${BASE_URL}${endpoint}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(data)
-  });
-  if (!res.ok) {
-    throw new Error(`Error: ${res.statusText}`);
-  }
-  return res.json();
+  return post(endpoint, data);
 }
 
 export async function getData(endpoint) {
-  const res = await fetch(`${BASE_URL}${endpoint}`);
-  if (!res.ok) {
-    throw new Error(`Error: ${res.statusText}`);
-  }
-  return res.json();
+  return get(endpoint);
 }

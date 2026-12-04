@@ -1,9 +1,14 @@
 const express = require('express');
 const router = express.Router();
+const users = require('../controllers/userController');
+const { protect } = require('../middleware/auth');
 
-// Define routes for users endpoint
-router.get('/', (req, res) => {
-  res.send('Users endpoint');
-});
+router.use(protect);
+router.put('/me', users.updateMe);
+router.put('/me/location', users.updateLocation);
+router.put('/me/availability', users.updateAvailability);
+router.get('/me/stats', users.myStats);
+router.get('/me/notifications', users.notifications);
+router.put('/me/notifications/read', users.markNotificationsRead);
 
 module.exports = router;

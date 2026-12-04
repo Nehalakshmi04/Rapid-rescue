@@ -62,7 +62,7 @@ const EmergencyAssistance: React.FC<EmergencyAssistanceProps> = ({
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
-    return ${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')};
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
   const handleStatusUpdate = (newStatus: typeof status) => {
@@ -95,7 +95,7 @@ const EmergencyAssistance: React.FC<EmergencyAssistanceProps> = ({
 
   const handleNavigate = () => {
     if (request.coordinates && showLocationAfterAccept) {
-      window.open(https://maps.google.com/?q=${request.coordinates.lat},${request.coordinates.lng}, '_blank');
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${request.coordinates.lat},${request.coordinates.lng}`, '_blank');
     } else {
       toast({
         title: "Location Access",
@@ -105,7 +105,7 @@ const EmergencyAssistance: React.FC<EmergencyAssistanceProps> = ({
   };
 
   const handleCall = () => {
-    window.open(tel:${request.phone}, '_self');
+    window.open(`tel:${request.phone}`, '_self');
   };
 
   const getStatusColor = () => {
@@ -189,7 +189,7 @@ const EmergencyAssistance: React.FC<EmergencyAssistanceProps> = ({
           </Button>
           
           <Button
-            onClick={() => window.open(sms:${request.phone}, '_self')}
+            onClick={() => window.open(`sms:${request.phone}`, '_self')}
             variant="outline"
             className="border-purple-600 text-purple-600 hover:bg-purple-50"
           >

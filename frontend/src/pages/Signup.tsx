@@ -1,282 +1,214 @@
-
 import React, { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Phone, Mail, ArrowLeft, Upload, Shield, Users } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { postData } from '../api.js';
+import { ArrowLeft, Shield, Users, Upload, Loader2, Check, FileText } from 'lucide-react';
+import { toast } from 'sonner';
+import { homeFor, useAuth } from '@/lib/auth';
+import { VOLUNTEER_SKILLS } from '@/lib/constants';
+import { getPositionOnce } from '@/lib/useGeolocation';
+
+const VEHICLES = ['None / on foot', 'Bicycle', 'Bike', 'Scooter', 'Car', 'Ambulance'];
 
 const Signup = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const { toast } = useToast();
-  const userType = searchParams.get('type') || 'helpseeker';
-  
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    password: '',
-    confirmPassword: '',
-    idProof: null as File | null,
-    agreeTerms: false
-  });
-  const [loginMethod, setLoginMethod] = useState<'email' | 'phone'>('email');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { register } = useAuth();
+  const userType = searchParams.get('type') === 'volunteer' ? 'volunteer' : 'helpseeker';
+  const isVolunteer = userType === 'volunteer';
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+  const [form, setForm] = useState({ name: '', email: '', phoneNumber: '', password: '', confirmPassword: '', vehicleType: 'Bike' });
+  const [skills, setSkills] = useState<string[]>([]);
+  const [idProof, setIdProof] = useState<File | null>(null);
+  const [agree, setAgree] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+    setForm({ ...form, [k]: e.target.value });
+
+  const toggleSkill = (id: string) => setSkills(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]));
+
+  const validate = () => {
+    if (form.password.length < 6) return 'Password must be at least 6 characters.';
+    if (form.password !== form.confirmPassword) return 'Passwords do not match.';
+    if (isVolunteer && skills.length === 0) return 'Pick at least one kind of emergency you can help with.';
+    if (isVolunteer && !idProof) return 'Upload an ID proof so an admin can verify you.';
+    if (!agree) return 'Please accept the terms to continue.';
+    return '';
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setFormData({
-        ...formData,
-        idProof: e.target.files[0]
-      });
-    }
-  };
-
-  const handleSignup = (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (formData.password !== formData.confirmPassword) {
-      toast({
-        title: "Password Mismatch",
-        description: "Passwords do not match. Please try again.",
-        variant: "destructive",
-      });
-      return;
+    const problem = validate();
+    if (problem) { setError(problem); return; }
+    setError('');
+    setSubmitting(true);
+    try {
+      const fd = new FormData();
+      fd.append('name', form.name.trim());
+      fd.append('email', form.email.trim());
+      fd.append('phoneNumber', form.phoneNumber.trim());
+      fd.append('password', form.password);
+      fd.append('userType', isVolunteer ? 'volunteer' : 'helpSeeker');
+      if (isVolunteer) {
+        fd.append('domains', JSON.stringify(skills));
+        fd.append('vehicleType', form.vehicleType);
+        if (idProof) fd.append('idProof', idProof);
+        // Best effort: store a starting location so matching works once approved.
+        try {
+          const p = await Promise.race([getPositionOnce(), new Promise<never>((_, r) => setTimeout(() => r(new Error()), 4000))]);
+          fd.append('latitude', String(p.lat));
+          fd.append('longitude', String(p.lng));
+        } catch { /* optional */ }
+      }
+      const user = await register(fd);
+      toast.success(isVolunteer ? 'Account created. An admin will verify your ID shortly.' : `Welcome to Rapid Rescue, ${user.name.split(' ')[0]}!`);
+      navigate(homeFor(user), { replace: true });
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setSubmitting(false);
     }
-
-    if (!formData.agreeTerms) {
-      toast({
-        title: "Terms & Conditions",
-        description: "Please accept the terms and conditions to continue.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (userType === 'volunteer' && !formData.idProof) {
-      toast({
-        title: "ID Proof Required",
-        description: "Please upload your ID proof for verification.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    // Simulate signup
-    toast({
-      title: "Account Created Successfully!",
-      description: userType === 'volunteer' 
-        ? "Your account will be verified within 24-48 hours. You'll receive an email confirmation."
-        : "Welcome to Rapid Rescue! You can now access all services.",
-    });
-    
-    setTimeout(() => {
-      navigate('/login?type=' + userType);
-    }, 2000);
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-red-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <Button
-          onClick={() => navigate('/')}
-          variant="ghost"
-          className="mb-6 text-gray-600 hover:text-gray-800"
-        >
+      <div className="w-full max-w-lg py-6">
+        <Button onClick={() => navigate('/')} variant="ghost" className="mb-6 text-gray-600 hover:text-gray-800">
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Home
         </Button>
 
         <Card className="shadow-xl border-0 bg-white/90 backdrop-blur">
-          <CardHeader className="text-center pb-6">
+          <CardHeader className="text-center pb-4">
             <div className={`p-3 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center ${
-              userType === 'volunteer' 
-                ? 'bg-gradient-to-r from-blue-600 to-green-600' 
-                : 'bg-gradient-to-r from-red-600 to-blue-600'
+              isVolunteer ? 'bg-gradient-to-r from-blue-600 to-green-600' : 'bg-gradient-to-r from-red-600 to-blue-600'
             }`}>
-              {userType === 'volunteer' ? <Users className="h-8 w-8 text-white" /> : <Shield className="h-8 w-8 text-white" />}
+              {isVolunteer ? <Users className="h-8 w-8 text-white" /> : <Shield className="h-8 w-8 text-white" />}
             </div>
             <CardTitle className="text-2xl font-bold bg-gradient-to-r from-red-600 to-blue-600 bg-clip-text text-transparent">
               Join Rapid Rescue
             </CardTitle>
-            <p className="text-gray-600 mt-2">
-              {userType === 'volunteer' ? 'Become a Community Hero' : 'Get Help When You Need It'}
-            </p>
+            <p className="text-gray-600 mt-2">{isVolunteer ? 'Become a community hero' : 'Get help when you need it'}</p>
+
+            <div className="mt-4 grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1">
+              {(['helpseeker', 'volunteer'] as const).map(t => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => { setSearchParams({ type: t }); setError(''); }}
+                  className={`rounded-md py-2 text-sm font-semibold transition ${userType === t ? 'bg-white shadow text-slate-900' : 'text-slate-500 hover:text-slate-700'}`}
+                >
+                  {t === 'volunteer' ? 'I want to volunteer' : 'I may need help'}
+                </button>
+              ))}
+            </div>
           </CardHeader>
 
           <CardContent>
-            <Tabs value={loginMethod} onValueChange={(value) => setLoginMethod(value as 'email' | 'phone')} className="mb-6">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="email" className="flex items-center gap-2">
-                  <Mail className="h-4 w-4" />
-                  Email
-                </TabsTrigger>
-                <TabsTrigger value="phone" className="flex items-center gap-2">
-                  <Phone className="h-4 w-4" />
-                  Phone
-                </TabsTrigger>
-              </TabsList>
-
-              <form onSubmit={handleSignup} className="space-y-4 mt-6">
+            <form onSubmit={handleSignup} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="name">Full name</Label>
+                <Input id="name" autoComplete="name" placeholder="Your full name" value={form.name} onChange={set('name')} required className="h-11" />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="name">Full Name</Label>
-                  <Input
-                    id="name"
-                    name="name"
-                    type="text"
-                    placeholder="Enter your full name"
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    required
-                    className="h-12"
-                  />
+                  <Label htmlFor="email">Email</Label>
+                  <Input id="email" type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={set('email')} required className="h-11" />
                 </div>
-
-                <TabsContent value="email" className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email Address</Label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      placeholder="Enter your email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      required
-                      className="h-12"
-                    />
-                  </div>
-                </TabsContent>
-
-                <TabsContent value="phone" className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">Phone Number</Label>
-                    <Input
-                      id="phone"
-                      name="phone"
-                      type="tel"
-                      placeholder="+91 9876543210"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      required
-                      className="h-12"
-                    />
-                  </div>
-                </TabsContent>
-
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Phone</Label>
+                  <Input id="phone" type="tel" autoComplete="tel" placeholder="+91 98765 43210" value={form.phoneNumber} onChange={set('phoneNumber')} required className="h-11" />
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
-                  <Input
-                    id="password"
-                    name="password"
-                    type="password"
-                    placeholder="Create a strong password"
-                    value={formData.password}
-                    onChange={handleInputChange}
-                    required
-                    className="h-12"
-                  />
+                  <Input id="password" type="password" autoComplete="new-password" placeholder="At least 6 characters" value={form.password} onChange={set('password')} required className="h-11" />
                 </div>
-
                 <div className="space-y-2">
-                  <Label htmlFor="confirmPassword">Confirm Password</Label>
-                  <Input
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    type="password"
-                    placeholder="Confirm your password"
-                    value={formData.confirmPassword}
-                    onChange={handleInputChange}
-                    required
-                    className="h-12"
-                  />
+                  <Label htmlFor="confirmPassword">Confirm password</Label>
+                  <Input id="confirmPassword" type="password" autoComplete="new-password" placeholder="Repeat password" value={form.confirmPassword} onChange={set('confirmPassword')} required className="h-11" />
                 </div>
-
-                {userType === 'volunteer' && (
-                  <div className="space-y-2">
-                    <Label htmlFor="idProof">ID Proof (Aadhar/PAN/Driving License)</Label>
-                    <div className="flex items-center gap-2">
-                      <Input
-                        id="idProof"
-                        name="idProof"
-                        type="file"
-                        accept="image/*,.pdf"
-                        onChange={handleFileChange}
-                        required
-                        className="h-12"
-                      />
-                      <Upload className="h-5 w-5 text-gray-400" />
-                    </div>
-                    <p className="text-xs text-gray-500">
-                      Upload clear image/PDF of your government ID for verification
-                    </p>
-                  </div>
-                )}
-
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="terms"
-                    checked={formData.agreeTerms}
-                    onCheckedChange={(checked) => setFormData({...formData, agreeTerms: checked as boolean})}
-                  />
-                  <Label htmlFor="terms" className="text-sm">
-                    I agree to the <span className="text-blue-600 cursor-pointer">Terms & Conditions</span> and <span className="text-blue-600 cursor-pointer">Privacy Policy</span>
-                  </Label>
-                </div>
-
-                <Button
-                  type="submit"
-                  className="w-full h-12 bg-gradient-to-r from-red-600 to-blue-600 hover:from-red-700 hover:to-blue-700 text-white font-semibold text-lg"
-                >
-                  Create Account
-                </Button>
-              </form>
-            </Tabs>
-
-            <div className="text-center space-y-4 mt-6">
-              {userType === 'volunteer' && (
-                <div className="bg-blue-50 p-4 rounded-lg text-sm">
-                  <h4 className="font-semibold text-blue-800 mb-2">Volunteer Verification Process:</h4>
-                  <ul className="text-blue-700 space-y-1 text-left">
-                    <li>• ID verification (24-48 hours)</li>
-                    <li>• Background check</li>
-                    <li>• Training completion</li>
-                    <li>• Account activation</li>
-                  </ul>
-                </div>
-              )}
-              
-              <div className="text-gray-600">
-                Already have an account?{' '}
-                <Button
-                  variant="link"
-                  onClick={() => navigate(`/login?type=${userType}`)}
-                  className="text-blue-600 hover:text-blue-700 p-0"
-                >
-                  Sign in here
-                </Button>
               </div>
 
+              {isVolunteer && (
+                <>
+                  <div className="space-y-2">
+                    <Label>What can you help with?</Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {VOLUNTEER_SKILLS.map(s => {
+                        const on = skills.includes(s.id);
+                        return (
+                          <button
+                            key={s.id}
+                            type="button"
+                            onClick={() => toggleSkill(s.id)}
+                            className={`flex items-center gap-2 rounded-lg border p-2.5 text-left text-sm transition ${on ? 'border-green-500 bg-green-50 ring-1 ring-green-500' : 'border-slate-200 hover:border-slate-300'}`}
+                          >
+                            <span className={`flex h-8 w-8 items-center justify-center rounded-md ${s.bg}`}><s.icon className={`h-4 w-4 ${s.color}`} /></span>
+                            <span className="flex-1 font-medium">{s.short}</span>
+                            {on && <Check className="h-4 w-4 text-green-600" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="vehicle">How do you usually travel?</Label>
+                    <select id="vehicle" value={form.vehicleType} onChange={set('vehicleType')} className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
+                      {VEHICLES.map(v => <option key={v}>{v}</option>)}
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="idProof">ID proof (Aadhaar, PAN or driving licence)</Label>
+                    <label htmlFor="idProof" className="flex cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed border-slate-300 p-4 hover:border-blue-400 hover:bg-blue-50/40">
+                      {idProof ? <FileText className="h-6 w-6 text-blue-600" /> : <Upload className="h-6 w-6 text-slate-400" />}
+                      <span className="text-sm text-slate-600">{idProof ? idProof.name : 'Upload a clear photo or PDF (max 5 MB)'}</span>
+                    </label>
+                    <input id="idProof" type="file" accept="image/*,.pdf" className="sr-only" onChange={e => setIdProof(e.target.files?.[0] || null)} />
+                  </div>
+                </>
+              )}
+
+              <div className="flex items-start space-x-2">
+                <Checkbox id="terms" checked={agree} onCheckedChange={c => setAgree(Boolean(c))} className="mt-0.5" />
+                <Label htmlFor="terms" className="text-sm font-normal leading-snug">
+                  I agree to the Terms and Privacy Policy, and to share my location while {isVolunteer ? 'I am online as a volunteer' : 'a request is open'}.
+                </Label>
+              </div>
+
+              {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+
               <Button
-                variant="outline"
-                onClick={() => navigate(`/signup?type=${userType === 'volunteer' ? 'helpseeker' : 'volunteer'}`)}
-                className="w-full mt-4"
+                type="submit"
+                disabled={submitting}
+                className="w-full h-12 bg-gradient-to-r from-red-600 to-blue-600 hover:from-red-700 hover:to-blue-700 text-white font-semibold text-lg"
               >
-                Sign up as {userType === 'volunteer' ? 'Help Seeker' : 'Volunteer'} instead
+                {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Create account'}
               </Button>
-            </div>
+            </form>
+
+            {isVolunteer && (
+              <div className="mt-6 rounded-lg bg-blue-50 p-4 text-sm">
+                <h4 className="mb-2 font-semibold text-blue-800">How verification works</h4>
+                <ol className="list-decimal space-y-1 pl-5 text-blue-700">
+                  <li>You sign up and upload your ID.</li>
+                  <li>An administrator reviews it.</li>
+                  <li>Once approved, you go online and get alerts for emergencies near you.</li>
+                </ol>
+              </div>
+            )}
+
+            <p className="mt-6 text-center text-sm text-gray-600">
+              Already have an account? <Link to="/login" className="font-medium text-blue-600 hover:underline">Sign in</Link>
+            </p>
           </CardContent>
         </Card>
       </div>

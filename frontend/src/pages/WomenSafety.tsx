@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/hooks/use-toast';
+import { useNavigate } from 'react-router-dom';
 import { 
   Shield, 
   Phone, 
@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 
 const WomenSafety = () => {
-  const { toast } = useToast();
+  const navigate = useNavigate();
   const [emergencyRequest, setEmergencyRequest] = useState({
     location: '',
     description: '',
@@ -78,44 +78,16 @@ const WomenSafety = () => {
     }
   ];
 
+  // Opens the real SOS form with the type and note filled in.
   const handleEmergencyRequest = () => {
-    if (!emergencyRequest.location.trim()) {
-      toast({
-        title: "Location Required",
-        description: "Please provide your current location for emergency assistance.",
-      });
-      return;
-    }
-
-    // Get current location if available
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          toast({
-            title: "Emergency Alert Sent!",
-            description: Your location has been shared with nearby volunteers. Help is on the way. Stay safe!,
-          });
-          
-          // Clear form
-          setEmergencyRequest({ location: '', description: '', contactNumber: '' });
-        },
-        () => {
-          toast({
-            title: "Emergency Alert Sent!",
-            description: "Your request has been sent to nearby volunteers. Help is on the way!",
-          });
-        }
-      );
-    } else {
-      toast({
-        title: "Emergency Alert Sent!",
-        description: "Your request has been sent to nearby volunteers. Help is on the way!",
-      });
-    }
+    const params = new URLSearchParams({ type: 'womenSafety' });
+    const note = [emergencyRequest.description, emergencyRequest.location && `Near: ${emergencyRequest.location}`].filter(Boolean).join('. ');
+    if (note) params.set('note', note);
+    navigate(`/emergency-help?${params.toString()}`);
   };
 
   const handleQuickCall = (number: string) => {
-    window.open(tel:${number}, '_self');
+    window.open(`tel:${number}`, '_self');
   };
 
   return (
@@ -162,7 +134,7 @@ const WomenSafety = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-2">Current Location *</label>
+              <label className="block text-sm font-medium mb-2">Landmark (GPS is added automatically)</label>
               <Input
                 placeholder="Enter your current location or landmark"
                 value={emergencyRequest.location}

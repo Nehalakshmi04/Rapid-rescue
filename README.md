@@ -1,123 +1,139 @@
-# Rapid Rescue Platform
+# Rapid Rescue
 
-A comprehensive emergency response and professional services platform connecting help seekers with verified volunteers and professionals.
+Rapid Rescue is an emergency response and volunteer coordination platform. A person in trouble sends an SOS with their location; the server finds verified, available volunteers nearby with the right skills and alerts them; the first volunteer to accept is tracked live on a map with a route and ETA until the request is resolved. Administrators approve volunteers, watch every open request on a live map, and can assign, escalate or close requests.
 
-## Features
+## Stack
 
-- User Authentication (Email/Phone)
-- Multiple User Roles (Volunteer, Help Seeker, Professional)
-- Real-time Emergency Response System
-- Professional Services Marketplace
-- Location-based Service Matching
-- Real-time Tracking
-- Document Verification for Professionals
-- Payment Integration for Professional Services
-- Rating and Review System
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui |
+| Backend | Node.js, Express 4 |
+| Database | MongoDB with Mongoose (2dsphere geospatial indexes) |
+| Real-time | Socket.IO (always on). Firebase Realtime Database for live location when configured |
+| Maps and routes | Google Maps JavaScript API + Directions when a key is set. OpenStreetMap (Leaflet) + OSRM routing otherwise |
+| Auth | JWT (Bearer tokens) with bcrypt-hashed passwords, role-based middleware |
 
-## Tech Stack
+## Roles
 
-- Backend: Node.js, Express.js, MongoDB
-- Frontend: React.js, Material-UI
-- Real-time: Socket.IO
-- Maps: Leaflet
-- Payment: Stripe
-- File Storage: Cloudinary
+| Role | Can do |
+| --- | --- |
+| Help seeker | Raise an SOS with GPS or a pin on the map, track the volunteer live, call them, cancel, widen the search, rate the help |
+| Volunteer | Sign up with skills and an ID proof, wait for approval, go online (shares location), get alerts for nearby emergencies, accept, navigate, mark arrived and resolved, release a request |
+| Admin | Dashboard stats, live map of requests and volunteers, approve or reject volunteers (with their ID document), block users, assign or reassign a volunteer, escalate to ambulance, police or fire, close requests |
 
-## Setup Instructions
+## Request lifecycle
 
-### Backend Setup
+`pending` (volunteers alerted) → `accepted` (volunteer on the way, live tracking) → `inProgress` (on scene) → `completed` (requester rates). A request can also be `cancelled` by the requester or an admin, or `escalated` by an admin. If a volunteer releases a request, it goes back to `pending` and matching runs again without them.
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
+## Volunteer matching
 
-2. Create a `.env` file with the following variables:
-   ```
-   PORT=5000
-   MONGODB_URI=mongodb://localhost:27017/rapid-rescue
-   JWT_SECRET=your_jwt_secret
-   CLOUDINARY_CLOUD_NAME=your_cloud_name
-   CLOUDINARY_API_KEY=your_api_key
-   CLOUDINARY_API_SECRET=your_api_secret
-   STRIPE_SECRET_KEY=your_stripe_secret_key
-   ```
+When a request is created the server runs a MongoDB `$near` query on volunteer locations within `MATCH_RADIUS_METERS` (10 km by default). A volunteer is matched only if they are verified, not blocked, online, not already on a mission, have not declined this request, and have the request's skill (or no skills set, meaning "any"). Results are nearest first; each match gets a live Socket.IO alert and an in-app notification. Accepting is atomic, so only one volunteer can win a request. The requester or an admin can widen the radius.
 
-3. Start the server:
-   ```bash
-   npm start
-   ```
+## Run it locally
 
-### Frontend Setup
+Requirements: Node.js 18+ and MongoDB (local install or a free MongoDB Atlas cluster).
 
-1. Navigate to frontend directory:
-   ```bash
-   cd frontend
-   ```
+```bash
+# 1. Backend
+cp .env.example .env          # then set MONGODB_URI and JWT_SECRET
+npm install
+npm run seed:demo             # admin + demo requester + 5 demo volunteers in Bengaluru
+npm run dev                   # http://localhost:5000
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+# 2. Frontend (second terminal)
+cd frontend
+cp .env.example .env          # optional: Google Maps / Firebase keys
+npm install
+npm run dev                   # http://localhost:8080
+```
 
-3. Start the development server:
-   ```bash
-   npm start
-   ```
+Demo logins created by `npm run seed:demo`:
 
-## User Roles
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | admin@rapidrescue.app | Admin@123 (or `ADMIN_PASSWORD` in .env) |
+| Help seeker | seeker@rapidrescue.app | Demo@123 |
+| Volunteers | volunteer1@rapidrescue.app to volunteer5@rapidrescue.app | Demo@123 |
 
-### Help Seeker
-- Emergency Services Request
-- Professional Services Booking
-- Real-time Tracking
-- Rating System
+Change these passwords before deploying anywhere public. `npm run seed` (without `:demo`) creates only the admin.
 
-### Volunteer
-- Emergency Response
-- Location-based Matching
-- Real-time Updates
-- Service History
+### Production build (single server)
 
-### Professional
-- Document Verification
-- Professional Services
-- Appointment Scheduling
-- Payment Integration
-- Rating System
+```bash
+npm run build      # builds frontend/dist
+npm start          # Express serves the API, Socket.IO and the built app on PORT
+```
 
-## Professional Services
+## Turning on Google Maps and Firebase
 
-1. Legal Aid
-2. Financial Support
-3. Mental Health
-4. Weekend Tutoring
-5. Pet Care
+Both are optional; the app works without them.
 
-## Emergency Services
+- **Google Maps:** create a key in Google Cloud with *Maps JavaScript API* and *Directions API* enabled and billing on, then set `VITE_GOOGLE_MAPS_API_KEY` (and optionally `VITE_GOOGLE_MAPS_MAP_ID`) in `frontend/.env`. Maps, markers and routes switch to Google automatically.
+- **Firebase Realtime Database:** create a Firebase project with a Realtime Database and fill the `VITE_FIREBASE_*` values in `frontend/.env`. Volunteers on a mission then also write their position to `liveLocations/{requestId}`, and the requester's tracking page listens there. Socket.IO keeps running, so the server still stores positions for matching. Example rules for a demo (tighten with Firebase Auth for production):
 
-1. Accident Assistance
-2. Elderly Care
-3. Women Safety
-4. Fire Emergency
-5. Medical Emergency
+```json
+{ "rules": { "liveLocations": { "$requestId": { ".read": true, ".write": true } } } }
+```
 
-## Security Features
+## API
 
-- JWT Authentication
-- Password Hashing
-- Document Verification
-- Location Privacy
-- Payment Security
+All routes are under `/api` and return JSON. Send `Authorization: Bearer <token>` except for register and login.
 
-## Contributing
+| Method | Path | Who | Purpose |
+| --- | --- | --- | --- |
+| POST | /auth/register | public | Create help seeker or volunteer (multipart, `idProof` file for volunteers) |
+| POST | /auth/login | public | `{ identifier (email or phone), password }` → token |
+| GET | /auth/me | any | Current user |
+| PUT | /users/me | any | Update name, phone, emergency contacts, skills, password |
+| PUT | /users/me/location | any | Save position |
+| PUT | /users/me/availability | volunteer | Go online or offline (with position) |
+| GET | /users/me/stats | any | Personal stats |
+| GET | /users/me/notifications | any | Latest notifications and unread count |
+| PUT | /users/me/notifications/read | any | Mark all read |
+| POST | /requests | help seeker | Raise an SOS (runs matching) |
+| GET | /requests/mine | any | My requests |
+| GET | /requests/nearby | verified volunteer | Open requests near me, nearest first |
+| GET | /requests/active | volunteer | My current mission |
+| GET | /requests/history | volunteer | My past missions |
+| GET | /requests/:id | requester, assigned volunteer, admin | One request |
+| POST | /requests/:id/accept | verified volunteer | Take a request (atomic) |
+| POST | /requests/:id/decline | volunteer | Hide it from my feed |
+| POST | /requests/:id/arrive | assigned volunteer | On scene |
+| POST | /requests/:id/complete | assigned volunteer, admin | Resolve |
+| POST | /requests/:id/release | assigned volunteer | Give it back to the pool |
+| POST | /requests/:id/cancel | requester, admin | Cancel |
+| POST | /requests/:id/rematch | requester, admin | Widen the search radius |
+| POST | /requests/:id/feedback | requester | Rate 1 to 5 |
+| GET | /admin/stats | admin | Platform stats |
+| GET | /admin/users | admin | Users (filter by role, status, search) |
+| GET | /admin/volunteers/live | admin | Volunteer positions |
+| POST | /admin/users/:id/verify | admin | Approve or reject a volunteer |
+| POST | /admin/users/:id/block | admin | Block or unblock |
+| GET | /admin/requests | admin | All requests (filter by status, type) |
+| POST | /admin/requests/:id/assign | admin | Assign a volunteer |
+| POST | /admin/requests/:id/escalate | admin | Escalate to ambulance, police, fire or hospital |
+| POST | /admin/requests/:id/rematch | admin | Widen the search |
 
-1. Fork the repository
-2. Create your feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
+Socket.IO (JWT in `auth.token`): server emits `request:new`, `request:created`, `request:updated`, `request:taken`, `volunteer:location`, `notification`, `account:updated`; clients emit `request:watch`, `request:unwatch`, `volunteer:location`.
 
-## License
+## Project structure
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+```
+server.js              Express app, routes, Socket.IO, serves frontend/dist in production
+config/                Environment settings and MongoDB connection
+models/                Mongoose schemas (User, EmergencyRequest, Notification, Document, Professional, Appointment)
+controllers/           auth, user, request (matching and lifecycle), admin
+middleware/            JWT auth + roles, validation, uploads, error handling
+routes/                REST endpoints
+socket/                Socket.IO auth, rooms and live location
+services/              Notifications, optional AI triage (OpenAI)
+scripts/seed.js        Admin and demo data
+uploads/               Volunteer ID proofs (local disk)
+frontend/src/lib       API client, auth context, socket, live location, geolocation hooks
+frontend/src/components/map   MapView with Google Maps and Leaflet implementations
+frontend/src/pages     Screens (SOS, tracking, dashboards, admin, service pages)
+```
+
+## Not yet built
+
+Professional bookings, payments (Stripe) and pet-care bookings are still front-end pages without a backend. SMS, email and push notifications are not sent (in-app and real-time only). ID proofs are stored on the server's disk; use Cloudinary (already a dependency) on hosts without persistent storage.

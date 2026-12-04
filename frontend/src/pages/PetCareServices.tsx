@@ -239,7 +239,7 @@ const PetCareServices = () => {
                     Book Now
                   </Button>
                   <Button 
-                    onClick={() => window.open(tel:${provider.phone}, '_self')}
+                    onClick={() => window.open(`tel:${provider.phone}`, '_self')}
                     variant="outline" 
                     size="sm"
                     className="border-green-600 text-green-600"
@@ -262,7 +262,7 @@ const PetCareServices = () => {
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-16">
           {petCarePackages.map((pkg, index) => (
-            <Card key={index} className={relative ${pkg.popular ? 'border-2 border-blue-500 shadow-lg' : ''}}>
+            <Card key={index} className={`relative ${pkg.popular ? 'border-2 border-blue-500 shadow-lg' : ''}`}>
               {pkg.popular && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                   <Badge className="bg-blue-500 text-white">Most Popular</Badge>
@@ -281,7 +281,7 @@ const PetCareServices = () => {
                     </li>
                   ))}
                 </ul>
-                <Button className={w-full ${pkg.popular ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-600 hover:bg-gray-700'} text-white}>
+                <Button className={`w-full ${pkg.popular ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-600 hover:bg-gray-700'} text-white`}>
                   Choose Plan
                 </Button>
               </CardContent>

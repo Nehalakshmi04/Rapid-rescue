@@ -1,343 +1,114 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Award, KeyRound, Loader2, Plus, Save, ShieldCheck, Star, Trash2, User as UserIcon } from 'lucide-react';
+import { toast } from 'sonner';
 import Header from '@/components/Header';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useToast } from '@/hooks/use-toast';
-import { 
-  User, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Calendar, 
-  Award, 
-  Star,
-  Edit,
-  Save,
-  Camera
-} from 'lucide-react';
+import { put } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { domainInfo } from '@/lib/constants';
+import type { User } from '@/lib/types';
+
+const ROLE_LABEL: Record<string, string> = { helpSeeker: 'Help seeker', volunteer: 'Volunteer', admin: 'Administrator', professional: 'Professional' };
 
 const Profile = () => {
-  const navigate = useNavigate();
-  const { toast } = useToast();
-  const [isEditing, setIsEditing] = useState(false);
-  const [userType, setUserType] = useState<'volunteer' | 'helpseeker' | null>(null);
-  const [volunteerSubdomains, setVolunteerSubdomains] = useState<string[]>([]);
-  
-  const [profileData, setProfileData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    location: '',
-    joinDate: '',
-    bio: ''
-  });
+  const { user, setUser } = useAuth();
+  const [name, setName] = useState(user?.name || '');
+  const [phone, setPhone] = useState(user?.phoneNumber || '');
+  const [contacts, setContacts] = useState(user?.emergencyContacts || []);
+  const [pw, setPw] = useState({ currentPassword: '', newPassword: '' });
+  const [saving, setSaving] = useState('');
 
-  const [stats, setStats] = useState({
-    totalHelps: 0,
-    rating: 0,
-    earnings: 0,
-    badges: [] as string[]
-  });
+  if (!user) return null;
 
-  useEffect(() => {
-    // Check if user is logged in
-    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-    if (!isLoggedIn) {
-      navigate('/login');
-      return;
+  const save = async (kind: 'profile' | 'password') => {
+    setSaving(kind);
+    try {
+      const body = kind === 'profile' ? { name, phoneNumber: phone, emergencyContacts: contacts.filter(c => c.name && c.phone) } : pw;
+      const r = await put<{ user: User }>('/api/users/me', body);
+      setUser(r.user);
+      if (kind === 'password') setPw({ currentPassword: '', newPassword: '' });
+      toast.success(kind === 'profile' ? 'Profile saved' : 'Password changed');
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setSaving('');
     }
-
-    // Load user data
-    const type = localStorage.getItem('userType') as 'volunteer' | 'helpseeker' | null;
-    const name = localStorage.getItem('userName') || 'User';
-    const subdomains = localStorage.getItem('volunteerSubdomains');
-    
-    setUserType(type);
-    setProfileData(prev => ({
-      ...prev,
-      name,
-      email: 'user@example.com',
-      phone: '+91 9876543210',
-      location: 'Bangalore, Karnataka',
-      joinDate: 'January 2024',
-      bio: type === 'volunteer' ? 'Passionate about helping others in need and making a positive impact in my community.' : 'Grateful for the amazing volunteer community that helps people like me.'
-    }));
-
-    if (subdomains) {
-      setVolunteerSubdomains(JSON.parse(subdomains));
-    }
-
-    // Set mock stats based on user type
-    if (type === 'volunteer') {
-      setStats({
-        totalHelps: 47,
-        rating: 4.8,
-        earnings: 5420,
-        badges: ['First Responder', 'Community Hero', 'Trusted Helper', 'Emergency Expert']
-      });
-    } else {
-      setStats({
-        totalHelps: 8,
-        rating: 4.9,
-        earnings: 0,
-        badges: ['Grateful Member', 'Community Supporter']
-      });
-    }
-  }, [navigate]);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setProfileData({
-      ...profileData,
-      [e.target.name]: e.target.value
-    });
-  };
-
-  const handleSaveProfile = () => {
-    localStorage.setItem('userName', profileData.name);
-    toast({
-      title: "Profile Updated",
-      description: "Your profile has been saved successfully.",
-    });
-    setIsEditing(false);
-  };
-
-  const handleImageUpload = () => {
-    toast({
-      title: "Photo Upload",
-      description: "Profile photo upload feature will be available soon.",
-    });
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
       <Header />
-      
-      <div className="container mx-auto px-4 py-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-800 mb-2">My Profile</h1>
-            <p className="text-gray-600">
-              {userType === 'volunteer' ? 'Manage your volunteer profile and track your impact' : 'View and update your profile information'}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Profile Card */}
-            <div className="lg:col-span-1">
-              <Card>
-                <CardContent className="pt-6">
-                  <div className="text-center">
-                    <div className="relative inline-block">
-                      <div className="w-24 h-24 bg-gradient-to-r from-blue-600 to-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <User className="h-12 w-12 text-white" />
-                      </div>
-                      <Button
-                        onClick={handleImageUpload}
-                        size="sm"
-                        className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full p-0"
-                      >
-                        <Camera className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    <h2 className="text-xl font-semibold mb-1">{profileData.name}</h2>
-                    <p className="text-gray-600 mb-2 capitalize">{userType}</p>
-                    <div className="flex items-center justify-center mb-4">
-                      <Star className="h-4 w-4 text-yellow-400 fill-current mr-1" />
-                      <span className="text-sm font-medium">{stats.rating}/5.0</span>
-                    </div>
-                    
-                    {userType === 'volunteer' && volunteerSubdomains.length > 0 && (
-                      <div className="space-y-2">
-                        <p className="text-sm font-medium text-gray-700">Specializations</p>
-                        <div className="flex flex-wrap gap-1 justify-center">
-                          {volunteerSubdomains.slice(0, 3).map((subdomain) => (
-                            <Badge key={subdomain} variant="secondary" className="text-xs capitalize">
-                              {subdomain.replace('-', ' ')}
-                            </Badge>
-                          ))}
-                          {volunteerSubdomains.length > 3 && (
-                            <Badge variant="secondary" className="text-xs">
-                              +{volunteerSubdomains.length - 3} more
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Stats Card */}
-              <Card className="mt-6">
-                <CardHeader>
-                  <CardTitle className="text-lg">Quick Stats</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600">
-                      {userType === 'volunteer' ? 'People Helped' : 'Times Helped'}
-                    </span>
-                    <span className="font-semibold">{stats.totalHelps}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600">Rating</span>
-                    <span className="font-semibold">{stats.rating}/5.0</span>
-                  </div>
-                  {userType === 'volunteer' && (
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-600">Total Earnings</span>
-                      <span className="font-semibold">₹{stats.earnings}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600">Member Since</span>
-                    <span className="font-semibold">{profileData.joinDate}</span>
-                  </div>
-                </CardContent>
-              </Card>
+      <div className="container mx-auto max-w-4xl px-4 py-8">
+        <Card className="mb-6 overflow-hidden">
+          <div className="h-20 bg-gradient-to-r from-red-600 to-blue-600" />
+          <CardContent className="-mt-10 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-end">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-blue-100 text-3xl font-bold text-blue-700 shadow">
+              {user.name[0]}
             </div>
-
-            {/* Main Content */}
-            <div className="lg:col-span-2">
-              <Tabs defaultValue="details" className="space-y-6">
-                <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="details">Details</TabsTrigger>
-                  <TabsTrigger value="achievements">Achievements</TabsTrigger>
-                  <TabsTrigger value="activity">Activity</TabsTrigger>
-                </TabsList>
-
-                <TabsContent value="details">
-                  <Card>
-                    <CardHeader className="flex flex-row items-center justify-between">
-                      <CardTitle>Personal Information</CardTitle>
-                      <Button
-                        onClick={() => isEditing ? handleSaveProfile() : setIsEditing(true)}
-                        variant={isEditing ? "default" : "outline"}
-                        size="sm"
-                      >
-                        {isEditing ? <Save className="h-4 w-4 mr-2" /> : <Edit className="h-4 w-4 mr-2" />}
-                        {isEditing ? 'Save' : 'Edit'}
-                      </Button>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="name">Full Name</Label>
-                          <Input
-                            id="name"
-                            name="name"
-                            value={profileData.name}
-                            onChange={handleInputChange}
-                            disabled={!isEditing}
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="email">Email</Label>
-                          <Input
-                            id="email"
-                            name="email"
-                            type="email"
-                            value={profileData.email}
-                            onChange={handleInputChange}
-                            disabled={!isEditing}
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="phone">Phone</Label>
-                          <Input
-                            id="phone"
-                            name="phone"
-                            value={profileData.phone}
-                            onChange={handleInputChange}
-                            disabled={!isEditing}
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="location">Location</Label>
-                          <Input
-                            id="location"
-                            name="location"
-                            value={profileData.location}
-                            onChange={handleInputChange}
-                            disabled={!isEditing}
-                          />
-                        </div>
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="bio">Bio</Label>
-                        <textarea
-                          id="bio"
-                          name="bio"
-                          value={profileData.bio}
-                          onChange={handleInputChange}
-                          disabled={!isEditing}
-                          rows={4}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
-                        />
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-
-                <TabsContent value="achievements">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Badges & Achievements</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {stats.badges.map((badge, index) => (
-                          <div key={index} className="flex items-center space-x-3 p-3 border rounded-lg">
-                            <Award className="h-8 w-8 text-yellow-500" />
-                            <div>
-                              <h3 className="font-semibold">{badge}</h3>
-                              <p className="text-sm text-gray-600">Earned for outstanding service</p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-
-                <TabsContent value="activity">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Recent Activity</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-4">
-                        {[
-                          { date: '2024-01-15', action: 'Helped with emergency response', rating: 5 },
-                          { date: '2024-01-12', action: 'Provided tutoring session', rating: 5 },
-                          { date: '2024-01-08', action: 'Assisted with pet rescue', rating: 4 },
-                          { date: '2024-01-03', action: 'Emergency first aid response', rating: 5 }
-                        ].map((activity, index) => (
-                          <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                            <div>
-                              <p className="font-medium">{activity.action}</p>
-                              <p className="text-sm text-gray-600">{activity.date}</p>
-                            </div>
-                            <div className="flex items-center">
-                              {[...Array(activity.rating)].map((_, i) => (
-                                <Star key={i} className="h-4 w-4 text-yellow-400 fill-current" />
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-              </Tabs>
+            <div className="flex-1">
+              <h1 className="text-2xl font-bold">{user.name}</h1>
+              <p className="text-slate-600">{ROLE_LABEL[user.userType]} · {user.email}</p>
             </div>
-          </div>
+            {user.userType === 'volunteer' && (
+              <div className="flex gap-4 text-center">
+                <div><p className="flex items-center gap-1 text-xl font-bold"><Award className="h-5 w-5 text-green-600" />{user.completedRequests}</p><p className="text-xs text-slate-500">helped</p></div>
+                <div><p className="flex items-center gap-1 text-xl font-bold"><Star className="h-5 w-5 fill-amber-400 text-amber-400" />{user.ratingCount ? user.rating.toFixed(1) : '—'}</p><p className="text-xs text-slate-500">rating</p></div>
+                <div><p className="flex items-center gap-1 text-xl font-bold"><ShieldCheck className={`h-5 w-5 ${user.isVerified ? 'text-green-600' : 'text-amber-500'}`} /></p><p className="text-xs text-slate-500">{user.isVerified ? 'verified' : user.verificationStatus}</p></div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <div className="grid gap-6 md:grid-cols-2">
+          <Card>
+            <CardHeader><CardTitle className="flex items-center gap-2 text-base"><UserIcon className="h-5 w-5" />Personal details</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-1.5"><Label>Full name</Label><Input value={name} onChange={e => setName(e.target.value)} /></div>
+              <div className="space-y-1.5"><Label>Phone</Label><Input value={phone} onChange={e => setPhone(e.target.value)} /></div>
+              <div className="space-y-1.5"><Label>Email</Label><Input value={user.email} disabled /></div>
+              {user.userType === 'volunteer' && (
+                <div className="space-y-1.5">
+                  <Label>Skills</Label>
+                  <div className="flex flex-wrap gap-1">{user.domains.length ? user.domains.map(d => <span key={d} className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{domainInfo(d).short}</span>) : <span className="text-sm text-slate-500">All emergency types</span>}</div>
+                  <p className="text-xs text-slate-500">Change skills from your dashboard.</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle className="text-base">Emergency contacts</CardTitle></CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-sm text-slate-600">Shared with the volunteer and admins when you raise a request.</p>
+              {contacts.map((c, i) => (
+                <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">
+                  <Input placeholder="Name" value={c.name} onChange={e => setContacts(cs => cs.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+                  <Input placeholder="Phone" value={c.phone} onChange={e => setContacts(cs => cs.map((x, j) => (j === i ? { ...x, phone: e.target.value } : x)))} />
+                  <Button variant="ghost" size="icon" onClick={() => setContacts(cs => cs.filter((_, j) => j !== i))} aria-label="Remove"><Trash2 className="h-4 w-4" /></Button>
+                </div>
+              ))}
+              {contacts.length < 5 && (
+                <Button variant="outline" size="sm" onClick={() => setContacts(cs => [...cs, { name: '', relationship: '', phone: '' }])}><Plus className="mr-1 h-4 w-4" />Add contact</Button>
+              )}
+            </CardContent>
+          </Card>
         </div>
+
+        <div className="mt-4 flex justify-end">
+          <Button onClick={() => save('profile')} disabled={!!saving}>{saving === 'profile' ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Save className="mr-2 h-4 w-4" />Save profile</>}</Button>
+        </div>
+
+        <Card className="mt-6">
+          <CardHeader><CardTitle className="flex items-center gap-2 text-base"><KeyRound className="h-5 w-5" />Change password</CardTitle></CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <div className="space-y-1.5"><Label>Current password</Label><Input type="password" value={pw.currentPassword} onChange={e => setPw({ ...pw, currentPassword: e.target.value })} /></div>
+            <div className="space-y-1.5"><Label>New password</Label><Input type="password" value={pw.newPassword} onChange={e => setPw({ ...pw, newPassword: e.target.value })} /></div>
+            <Button variant="outline" onClick={() => save('password')} disabled={!!saving || !pw.newPassword}>Update</Button>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
