@@ -124,7 +124,7 @@ const WomenSafety = () => {
       </section>
 
       {/* Emergency Request Form */}
-      <section className="container mx-auto px-4 py-16">
+      <section id="safety-form" className="container mx-auto px-4 py-16">
         <Card className="max-w-2xl mx-auto mb-8">
           <CardHeader>
             <CardTitle className="flex items-center text-red-600">
@@ -248,7 +248,7 @@ const WomenSafety = () => {
                   </div>
                 </div>
 
-                <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white">
+                <Button onClick={() => document.getElementById('safety-form')?.scrollIntoView({ behavior: 'smooth' })} className="w-full bg-purple-600 hover:bg-purple-700 text-white">
                   <Heart className="mr-2 h-4 w-4" />
                   Request Help
                 </Button>
@@ -282,7 +282,7 @@ const WomenSafety = () => {
           <p className="text-lg mb-8 opacity-90 max-w-2xl mx-auto">
             Become a women safety volunteer and help create a safer community for everyone.
           </p>
-          <Button className="bg-white text-purple-600 hover:bg-gray-100 font-semibold py-3 px-8 rounded-full">
+          <Button onClick={() => navigate('/signup?type=volunteer')} className="bg-white text-purple-600 hover:bg-gray-100 font-semibold py-3 px-8 rounded-full">
             <Users className="mr-2 h-5 w-5" />
             Become a Safety Volunteer
           </Button>

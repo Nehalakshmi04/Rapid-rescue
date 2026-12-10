@@ -43,4 +43,20 @@ function requireVerified(req, res, next) {
   return res.status(403).json({ message: 'Your volunteer account is awaiting admin approval.' });
 }
 
-module.exports = { protect, requireRole, requireVerified, signToken };
+// Loads req.user when a valid token is sent, but lets guests through.
+async function optionalAuth(req, res, next) {
+  try {
+    const header = req.headers.authorization || '';
+    const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+    if (token) {
+      const payload = jwt.verify(token, config.jwtSecret);
+      const user = await User.findById(payload.id);
+      if (user && !user.isBlocked) req.user = user;
+    }
+  } catch (err) {
+    // Invalid or expired token: continue as a guest.
+  }
+  next();
+}
+
+module.exports = { protect, optionalAuth, requireRole, requireVerified, signToken };

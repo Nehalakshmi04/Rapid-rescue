@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,7 @@ import {
 
 const AnimalRescue = () => {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [rescueRequest, setRescueRequest] = useState({
     location: '',
     animalType: '',
@@ -82,6 +84,8 @@ const AnimalRescue = () => {
     }
   ];
 
+  // Opens the real SOS form (type "other") with the rescue details filled in,
+  // so nearby volunteers are alerted and the request can be tracked live.
   const handleRescueRequest = () => {
     if (!rescueRequest.location.trim() || !rescueRequest.animalType.trim()) {
       toast({
@@ -90,39 +94,15 @@ const AnimalRescue = () => {
       });
       return;
     }
-
-    // Get current location if available
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position)  => {
-          toast({
-            title: "Animal Rescue Alert Sent!",
-            description: `Your rescue request has been sent to nearby volunteers. Location: ${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}`,
-          });
-          
-          // Clear form
-          setRescueRequest({
-            location: '',
-            animalType: '',
-            condition: '',
-            description: '',
-            contactNumber: '',
-            urgency: 'medium'
-          });
-        },
-        () => {
-          toast({
-            title: "Animal Rescue Alert Sent!",
-            description: "Your rescue request has been sent to nearby volunteers.",
-          });
-        }
-      );
-    } else {
-      toast({
-        title: "Animal Rescue Alert Sent!",
-        description: "Your rescue request has been sent to nearby volunteers.",
-      });
-    }
+    const note = [
+      `Animal rescue: ${rescueRequest.animalType}`,
+      rescueRequest.condition && `Condition: ${rescueRequest.condition}`,
+      rescueRequest.description,
+      `Urgency: ${rescueRequest.urgency}`,
+      `Near: ${rescueRequest.location}`,
+      rescueRequest.contactNumber && `Contact: ${rescueRequest.contactNumber}`,
+    ].filter(Boolean).join('. ');
+    navigate(`/emergency-help?${new URLSearchParams({ type: 'other', note }).toString()}`);
   };
 
   const handleQuickCall = (number: string) => {
@@ -328,7 +308,7 @@ const AnimalRescue = () => {
                   </div>
                 </div>
 
-                <Button className="w-full bg-orange-600 hover:bg-orange-700 text-white">
+                <Button onClick={() => document.getElementById('rescue-form')?.scrollIntoView({ behavior: 'smooth' })} className="w-full bg-orange-600 hover:bg-orange-700 text-white">
                   <Shield className="mr-2 h-4 w-4" />
                   Request Help
                 </Button>
@@ -362,7 +342,7 @@ const AnimalRescue = () => {
           <p className="text-lg mb-8 opacity-90 max-w-2xl mx-auto">
             Become an animal rescue volunteer and help create a compassionate community for all beings.
           </p>
-          <Button className="bg-white text-green-600 hover:bg-gray-100 font-semibold py-3 px-8 rounded-full">
+          <Button onClick={() => navigate('/signup?type=volunteer')} className="bg-white text-green-600 hover:bg-gray-100 font-semibold py-3 px-8 rounded-full">
             <Users className="mr-2 h-5 w-5" />
             Become a Rescue Volunteer
           </Button>

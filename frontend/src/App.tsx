@@ -23,6 +23,9 @@ import NotFound from '@/pages/NotFound';
 import WomenSafety from '@/pages/WomenSafety';
 import AnimalRescue from '@/pages/AnimalRescue';
 import PetCareServices from '@/pages/PetCareServices';
+import MyBookings from '@/pages/MyBookings';
+import RegisterProfessional from '@/pages/RegisterProfessional';
+import { ContactUs, HelpCenter, PrivacyPolicy, TermsOfService } from '@/pages/InfoPages';
 
 // Old links like /emergency/women-safety open the SOS form for that type,
 // except women safety which has its own information page.
@@ -32,10 +35,14 @@ function EmergencyAlias() {
   return <EmergencyHelp />;
 }
 
-// Pet-care sub-links: reports go to Animal Rescue, the rest to Pet Care Services.
+// Pet-care sub-links: reports go to Animal Rescue, services open the booking form.
+const PET_SERVICE_SUBS = ['veterinary', 'grooming', 'training', 'boarding', 'transport', 'photography'];
 function PetCareAlias() {
   const { sub = '' } = useParams();
-  return ['emergency-report', 'abuse-report', 'emergency-vet'].includes(sub) ? <AnimalRescue /> : <PetCareServices />;
+  if (['emergency-report', 'abuse-report', 'emergency-vet'].includes(sub)) return <AnimalRescue />;
+  if (sub === 'register-professional') return <RegisterProfessional />;
+  if (PET_SERVICE_SUBS.includes(sub)) return <Navigate to={`/book-pet-service?service=${sub}`} replace />;
+  return <PetCareServices />;
 }
 
 function App() {
@@ -52,7 +59,21 @@ function App() {
             <Route path="/track/:id" element={<ProtectedRoute><TrackRequest /></ProtectedRoute>} />
             <Route path="/professional-help" element={<ProfessionalHelp />} />
             <Route path="/professional/:type" element={<ProfessionalHelp />} />
+            <Route path="/professional/:id/book" element={<BookConsultation />} />
             <Route path="/book-consultation" element={<BookConsultation />} />
+            <Route path="/book-pet-service" element={<BookConsultation />} />
+            <Route path="/pet-grooming" element={<BookConsultation />} />
+            <Route path="/pet-training" element={<BookConsultation />} />
+            <Route path="/pet-boarding" element={<BookConsultation />} />
+            <Route path="/pet-transport" element={<BookConsultation />} />
+            <Route path="/pet-photography" element={<BookConsultation />} />
+            <Route path="/petcare/vet/:id" element={<BookConsultation />} />
+            <Route path="/register-professional" element={<RegisterProfessional />} />
+            <Route path="/help" element={<HelpCenter />} />
+            <Route path="/contact" element={<ContactUs />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<TermsOfService />} />
+            <Route path="/bookings" element={<ProtectedRoute><MyBookings /></ProtectedRoute>} />
             <Route path="/petcare" element={<PetCare />} />
             <Route path="/petcare/rescue" element={<AnimalRescue />} />
             <Route path="/petcare/services" element={<PetCareServices />} />

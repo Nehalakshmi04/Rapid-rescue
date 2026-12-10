@@ -18,7 +18,8 @@ import { fileUrl, get, post } from '@/lib/api';
 import { DOMAINS, domainInfo } from '@/lib/constants';
 import { formatDistance, formatDuration, haversine, timeAgo, toLatLng } from '@/lib/format';
 import { getSocket } from '@/lib/socket';
-import type { EmergencyRequest, User } from '@/lib/types';
+import type { Booking, EmergencyRequest, User } from '@/lib/types';
+import { BOOKING_KIND_LABEL, BOOKING_STATUS_STYLE } from '@/lib/bookings';
 
 interface Stats {
   users: number; helpSeekers: number; volunteers: number; verifiedVolunteers: number; availableVolunteers: number;
@@ -44,15 +45,19 @@ export default function AdminDashboard() {
   const [rejectFor, setRejectFor] = useState<User | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [busy, setBusy] = useState('');
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [bookingFilter, setBookingFilter] = useState('');
 
   const loadStats = useCallback(() => get<Stats>('/api/admin/stats').then(setStats).catch(() => {}), []);
   const loadRequests = useCallback(() => get<{ items: EmergencyRequest[] }>(`/api/admin/requests?status=${reqFilter}`).then(r => setRequests(r.items)).catch(() => {}), [reqFilter]);
   const loadPending = useCallback(() => get<{ items: User[] }>('/api/admin/users?role=volunteer&status=pending').then(r => setPending(r.items)).catch(() => {}), []);
   const loadUsers = useCallback(() => get<{ items: User[] }>(`/api/admin/users?role=${roleFilter}&q=${encodeURIComponent(q)}`).then(r => setUsers(r.items)).catch(() => {}), [roleFilter, q]);
+  const loadBookings = useCallback(() => get<{ items: Booking[] }>(`/api/bookings?status=${bookingFilter}`).then(r => setBookings(r.items)).catch(() => {}), [bookingFilter]);
   const loadLive = useCallback(() => get<{ items: LiveVolunteer[] }>('/api/admin/volunteers/live').then(r => setLive(r.items)).catch(() => {}), []);
 
   useEffect(() => { loadStats(); loadPending(); loadLive(); }, [loadStats, loadPending, loadLive]);
   useEffect(() => { loadRequests(); }, [loadRequests]);
+  useEffect(() => { loadBookings(); }, [loadBookings]);
   useEffect(() => { const t = setTimeout(loadUsers, 250); return () => clearTimeout(t); }, [loadUsers]);
 
   // Real-time feed.
@@ -69,6 +74,10 @@ export default function AdminDashboard() {
       setLive(l => l.map(v => (v._id === p.volunteerId ? { ...v, location: { latitude: p.latitude, longitude: p.longitude } } : v)));
     const onPendingVol = () => { loadPending(); loadStats(); toast('New volunteer waiting for approval'); };
     const onAvail = () => { loadLive(); loadStats(); };
+    const onBooking = (b?: Booking) => { loadBookings(); if (b && b.status === 'pending' && b.name) toast(`New ${BOOKING_KIND_LABEL[b.kind]?.toLowerCase() || 'booking'} from ${b.name}`); };
+    const onBookingUpdated = () => loadBookings();
+    socket.on('booking:created', onBooking);
+    socket.on('booking:updated', onBookingUpdated);
     socket.on('request:created', onCreated);
     socket.on('request:updated', onUpdated);
     socket.on('volunteer:location', onLoc);
@@ -80,15 +89,17 @@ export default function AdminDashboard() {
       socket.off('volunteer:location', onLoc);
       socket.off('admin:volunteer-pending', onPendingVol);
       socket.off('admin:volunteer-availability', onAvail);
+      socket.off('booking:created', onBooking);
+      socket.off('booking:updated', onBookingUpdated);
     };
-  }, [loadRequests, loadStats, loadPending, loadLive]);
+  }, [loadRequests, loadStats, loadPending, loadLive, loadBookings]);
 
   const run = async (key: string, fn: () => Promise<unknown>, msg: string) => {
     setBusy(key);
     try {
       await fn();
       toast.success(msg);
-      loadStats(); loadRequests(); loadPending(); loadUsers(); loadLive();
+      loadStats(); loadRequests(); loadPending(); loadUsers(); loadLive(); loadBookings();
     } catch (err) {
       toast.error((err as Error).message);
     } finally {
@@ -160,6 +171,7 @@ export default function AdminDashboard() {
             <TabsTrigger value="requests">Requests</TabsTrigger>
             <TabsTrigger value="approvals">Volunteer approvals{pending.length ? ` (${pending.length})` : ''}</TabsTrigger>
             <TabsTrigger value="users">Users</TabsTrigger>
+            <TabsTrigger value="bookings">Bookings{bookings.filter(b => b.status === 'pending').length ? ` (${bookings.filter(b => b.status === 'pending').length})` : ''}</TabsTrigger>
           </TabsList>
 
           {/* Overview */}
@@ -332,6 +344,60 @@ export default function AdminDashboard() {
                     ))}
                   </tbody>
                 </table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Bookings and provider applications */}
+          <TabsContent value="bookings">
+            <Card>
+              <CardHeader className="flex flex-col gap-2 pb-2 sm:flex-row sm:items-center sm:justify-between">
+                <CardTitle className="text-base">Bookings and applications</CardTitle>
+                <select value={bookingFilter} onChange={e => setBookingFilter(e.target.value)} className="h-9 rounded-md border px-2 text-sm">
+                  <option value="">All</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option>
+                  <option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="rejected">Rejected</option>
+                </select>
+              </CardHeader>
+              <CardContent className="overflow-x-auto p-0">
+                {bookings.length === 0 ? <p className="p-6 text-center text-slate-500">No bookings.</p> : (
+                  <table className="w-full text-sm">
+                    <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+                      <tr><th className="p-3">Type</th><th className="p-3">What</th><th className="p-3">When</th><th className="p-3">Customer</th><th className="p-3">Status</th><th className="p-3 text-right">Actions</th></tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {bookings.map(b => (
+                        <tr key={b._id}>
+                          <td className="p-3">{BOOKING_KIND_LABEL[b.kind]}<div className="text-xs text-slate-500">{timeAgo(b.createdAt)}</div></td>
+                          <td className="p-3">
+                            <p className="font-medium">{b.provider?.name || b.service}</p>
+                            {b.provider?.name && b.service && <p className="text-xs text-slate-500">{b.service}</p>}
+                            {(b.petName || b.petType) && <p className="text-xs text-slate-500">Pet: {[b.petName, b.petType].filter(Boolean).join(', ')}</p>}
+                            {b.notes && <p className="max-w-xs text-xs text-slate-600">{b.notes}</p>}
+                          </td>
+                          <td className="p-3">{b.date ? `${b.date}, ${b.time}` : '—'}</td>
+                          <td className="p-3 text-slate-600">{b.name}<div className="text-xs"><a href={`tel:${b.phone}`} className="hover:underline">{b.phone}</a>{b.email ? ` · ${b.email}` : ''}</div>{!b.user && <div className="text-xs text-slate-400">guest</div>}</td>
+                          <td className="p-3"><span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${BOOKING_STATUS_STYLE[b.status]}`}>{b.status}</span></td>
+                          <td className="space-x-1 whitespace-nowrap p-3 text-right">
+                            {b.status === 'pending' && (
+                              <>
+                                <Button size="sm" className="bg-green-600 hover:bg-green-700" disabled={!!busy}
+                                  onClick={() => run(`bk:${b._id}`, () => post(`/api/bookings/${b._id}/status`, { status: b.kind === 'consultation' || b.kind === 'petService' || b.kind === 'vetVisit' ? 'confirmed' : 'completed' }), b.kind === 'providerApplication' ? 'Application accepted' : b.kind === 'contactMessage' ? 'Marked as handled' : 'Booking confirmed')}>
+                                  {b.kind === 'providerApplication' ? 'Accept' : b.kind === 'contactMessage' ? 'Mark handled' : 'Confirm'}
+                                </Button>
+                                <Button size="sm" variant="outline" className="text-red-600" disabled={!!busy}
+                                  onClick={() => run(`bk:${b._id}`, () => post(`/api/bookings/${b._id}/status`, { status: 'rejected' }), 'Rejected')}>Reject</Button>
+                              </>
+                            )}
+                            {b.status === 'confirmed' && (
+                              <Button size="sm" variant="outline" disabled={!!busy}
+                                onClick={() => run(`bk:${b._id}`, () => post(`/api/bookings/${b._id}/status`, { status: 'completed' }), 'Marked completed')}>Mark completed</Button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </CardContent>
             </Card>
           </TabsContent>

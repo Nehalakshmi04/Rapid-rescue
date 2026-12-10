@@ -9,6 +9,10 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { API_URL } from '@/lib/config';
+import { api, tokenStore } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { 
   Settings as SettingsIcon, 
   Bell, 
@@ -29,27 +33,41 @@ const Settings = () => {
   const [userType, setUserType] = useState<'volunteer' | 'helpseeker' | null>(null);
   const [volunteerSubdomains, setVolunteerSubdomains] = useState<string[]>([]);
   
+  const { logout } = useAuth();
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  // Preferences are kept on this device.
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('rr_settings') || '{}'); } catch { return {}; } })();
+
   const [notificationSettings, setNotificationSettings] = useState({
     emergencyAlerts: true,
     professionalRequests: true,
     petCareRequests: true,
     smsNotifications: false,
     emailNotifications: true,
-    pushNotifications: true
+    pushNotifications: true,
+    ...(saved.notifications || {})
   });
 
   const [privacySettings, setPrivacySettings] = useState({
     showProfile: true,
     showRating: true,
     showLocation: false,
-    shareData: false
+    shareData: false,
+    ...(saved.privacy || {})
   });
 
   const [accountSettings, setAccountSettings] = useState({
-    twoFactorAuth: false,
     autoLogout: true,
-    dataExport: false
+    dataExport: false,
+    ...(saved.account || {}),
+    twoFactorAuth: false
   });
+
+  useEffect(() => {
+    localStorage.setItem('rr_settings', JSON.stringify({ notifications: notificationSettings, privacy: privacySettings, account: accountSettings }));
+  }, [notificationSettings, privacySettings, accountSettings]);
 
   useEffect(() => {
     // Check if user is logged in
@@ -105,26 +123,41 @@ const Settings = () => {
     });
   };
 
-  const handleChangePassword = () => {
-    toast({
-      title: "Password Change",
-      description: "Password change feature will be available soon. You'll receive an email with instructions.",
-    });
+  // The password form lives on the Profile page.
+  const handleChangePassword = () => navigate('/profile');
+
+  const handleDeleteAccount = () => { setDeletePassword(''); setDeleteOpen(true); };
+
+  const confirmDelete = async () => {
+    setDeleting(true);
+    try {
+      await api('/api/users/me', { method: 'DELETE', body: { password: deletePassword } });
+      setDeleteOpen(false);
+      logout();
+      toast({ title: 'Account deleted', description: 'Your personal data has been removed.' });
+      navigate('/');
+    } catch (err) {
+      toast({ title: 'Could not delete account', description: (err as Error).message, variant: 'destructive' });
+    } finally {
+      setDeleting(false);
+    }
   };
 
-  const handleDeleteAccount = () => {
-    toast({
-      title: "Account Deletion",
-      description: "Please contact support for account deletion. This action cannot be undone.",
-      variant: "destructive",
-    });
-  };
-
-  const handleExportData = () => {
-    toast({
-      title: "Data Export",
-      description: "Your data export will be emailed to you within 24 hours.",
-    });
+  // Downloads everything stored about the account as a JSON file.
+  const handleExportData = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/users/me/export`, { headers: { Authorization: `Bearer ${tokenStore.get()}` } });
+      if (!res.ok) throw new Error(`Export failed (${res.status})`);
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rapid-rescue-my-data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast({ title: 'Data exported', description: 'Your data was downloaded as a JSON file.' });
+    } catch (err) {
+      toast({ title: 'Export failed', description: (err as Error).message, variant: 'destructive' });
+    }
   };
 
   return (
@@ -326,13 +359,10 @@ const Settings = () => {
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <Label className="font-medium">Two-Factor Authentication</Label>
+                        <Label className="font-medium">Two-Factor Authentication <Badge variant="secondary" className="ml-1">Coming soon</Badge></Label>
                         <p className="text-sm text-gray-600">Add an extra layer of security to your account</p>
                       </div>
-                      <Switch
-                        checked={accountSettings.twoFactorAuth}
-                        onCheckedChange={() => handleAccountToggle('twoFactorAuth')}
-                      />
+                      <Switch checked={false} disabled />
                     </div>
 
                     <div className="flex items-center justify-between">
@@ -434,6 +464,19 @@ const Settings = () => {
           </Tabs>
         </div>
       </div>
+      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete your account?</DialogTitle>
+            <DialogDescription>This removes your name, email, phone and notifications and closes the account. It cannot be undone. Enter your password to confirm.</DialogDescription>
+          </DialogHeader>
+          <Input type="password" value={deletePassword} onChange={e => setDeletePassword(e.target.value)} placeholder="Your password" />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteOpen(false)}>Cancel</Button>
+            <Button variant="destructive" disabled={!deletePassword || deleting} onClick={confirmDelete}>Delete account</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

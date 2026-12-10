@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Briefcase, ChevronRight, Heart, History, Loader2, PawPrint, Phone, Siren, Star } from 'lucide-react';
+import { Briefcase, CalendarCheck, ChevronRight, Heart, History, Loader2, PawPrint, Phone, Siren, Star } from 'lucide-react';
 import Header from '@/components/Header';
 import StatusBadge from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,7 @@ const OTHER_SERVICES = [
   { title: 'Tutoring', path: '/tutoring-services', icon: Briefcase, color: 'bg-teal-500' },
   { title: 'Animal rescue', path: '/animal-rescue', icon: PawPrint, color: 'bg-orange-500' },
   { title: 'Pet care', path: '/pet-care-services', icon: PawPrint, color: 'bg-emerald-500' },
+  { title: 'My bookings', path: '/bookings', icon: CalendarCheck, color: 'bg-slate-600' },
 ];
 
 const HelpseekerDashboard = () => {

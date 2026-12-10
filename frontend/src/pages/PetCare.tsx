@@ -237,7 +237,7 @@ const PetCare = () => {
                     variant="outline"
                     className="flex-1"
                   >
-                    View Profile
+                    Book visit
                   </Button>
                 </div>
               </CardContent>
