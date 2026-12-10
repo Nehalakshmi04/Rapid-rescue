@@ -2,7 +2,7 @@
 // Socket.IO is always used (the server saves the position for matching and history).
 // When Firebase is configured, the position is also written to Firebase Realtime
 // Database at liveLocations/{requestId}, and requesters subscribe there instead.
-import { FIREBASE_CONFIG, useFirebase } from './config';
+import { FIREBASE_CONFIG, REALTIME_MODE, useFirebase } from './config';
 import { getSocket } from './socket';
 
 export interface LivePosition { latitude: number; longitude: number; heading?: number | null; speed?: number | null; at?: string }
@@ -61,4 +61,4 @@ export function subscribeLocation(requestId: string, cb: (pos: LivePosition) => 
   };
 }
 
-export const liveProvider = useFirebase ? 'Firebase Realtime Database' : 'Socket.IO';
+export const liveProvider = useFirebase ? 'Firebase Realtime Database' : REALTIME_MODE === 'polling' ? 'live updates' : 'Socket.IO';

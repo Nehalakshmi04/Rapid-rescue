@@ -74,6 +74,16 @@ npm run build      # builds frontend/dist
 npm start          # Express serves the API, Socket.IO and the built app on PORT
 ```
 
+## Deploy on Vercel
+
+`vercel.json` deploys the React app as static files and the Express API as one serverless function (`api/index.js`).
+
+1. Import the GitHub repo in Vercel (framework preset "Other"; the build settings come from `vercel.json`).
+2. Set environment variables: `MONGODB_URI` (MongoDB Atlas, with network access 0.0.0.0/0), `JWT_SECRET`, and optionally `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SEED_DEMO=false` (skip demo users), `VITE_GOOGLE_MAPS_API_KEY`, `VITE_FIREBASE_*`.
+3. Deploy. On first start with an empty database the admin and demo users are created automatically.
+
+Vercel functions cannot keep Socket.IO connections open, so on Vercel the same live events are written to a short-lived MongoDB collection and the browser polls `/api/realtime/poll` every 3 seconds (`VITE_REALTIME=polling`, set by `npm run build:vercel`). Volunteer ID proofs are stored in MongoDB and served from `/api/files/:id`. Everywhere else (`npm start`, Render) Socket.IO is used as before.
+
 ## Turning on Google Maps and Firebase
 
 Both are optional; the app works without them.

@@ -1,5 +1,7 @@
 const User = require('../models/User');
+const crypto = require('crypto');
 const Document = require('../models/Document');
+const FileBlob = require('../models/FileBlob');
 const { signToken } = require('../middleware/auth');
 const { asyncHandler, HttpError } = require('../middleware/error');
 const realtime = require('../socket');
@@ -41,11 +43,18 @@ exports.register = asyncHandler(async (req, res) => {
   await user.save();
 
   if (req.file) {
+    const blob = await FileBlob.create({
+      key: crypto.randomBytes(16).toString('hex'),
+      name: req.file.originalname,
+      contentType: req.file.mimetype,
+      size: req.file.size,
+      data: req.file.buffer
+    });
     const doc = await Document.create({
       user: user._id,
       type: 'idProof',
       documentName: req.file.originalname,
-      documentUrl: `/uploads/${req.file.filename}`
+      documentUrl: `/api/files/${blob._id}?k=${blob.key}`
     });
     user.verificationDocuments.push(doc._id);
     await user.save();

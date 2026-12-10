@@ -21,13 +21,15 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Routes
-app.get('/api/health', (req, res) => res.json({ ok: true, time: new Date() }));
+app.get('/api/health', (req, res) => res.json({ ok: true, time: new Date(), realtime: realtime.outboxEnabled ? 'polling' : 'socket' }));
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/requests', require('./routes/requests'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/payments', require('./routes/payments'));
 app.use('/api/professionals', require('./routes/professionals'));
+app.use('/api/realtime', require('./routes/realtime'));
+app.use('/api/files', require('./routes/files'));
 app.use('/api', notFound);
 
 // In production, serve the built React app from the same port.

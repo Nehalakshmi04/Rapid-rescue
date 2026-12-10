@@ -1,25 +1,13 @@
 const path = require('path');
-const fs = require('fs');
 const multer = require('multer');
 
-// ID proofs are stored on local disk under /uploads. Swap this for Cloudinary
-// (already a dependency) when deploying somewhere without a persistent disk.
-const dir = path.join(__dirname, '..', 'uploads');
-fs.mkdirSync(dir, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: dir,
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
-  }
-});
-
+// Files are kept in memory and saved to MongoDB (models/FileBlob.js) by the
+// controller, so uploads work on serverless hosts with no writable disk.
 const allowed = ['.jpg', '.jpeg', '.png', '.pdf', '.webp'];
 
 module.exports = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 4 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const ok = allowed.includes(path.extname(file.originalname).toLowerCase());
     if (ok) return cb(null, true);

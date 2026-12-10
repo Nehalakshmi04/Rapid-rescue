@@ -6,6 +6,9 @@ const env = import.meta.env;
 export const API_URL: string = (env.VITE_API_URL as string) || '';
 export const SOCKET_URL: string = (env.VITE_SOCKET_URL as string) || API_URL || window.location.origin;
 
+// 'polling' on serverless hosts that cannot keep Socket.IO connections open (Vercel).
+export const REALTIME_MODE: 'socket' | 'polling' = env.VITE_REALTIME === 'polling' ? 'polling' : 'socket';
+
 export const GOOGLE_MAPS_API_KEY: string = (env.VITE_GOOGLE_MAPS_API_KEY as string) || '';
 export const GOOGLE_MAPS_MAP_ID: string = (env.VITE_GOOGLE_MAPS_MAP_ID as string) || 'DEMO_MAP_ID';
 

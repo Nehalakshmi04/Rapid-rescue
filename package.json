@@ -11,7 +11,8 @@
     "client": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend install && npm --prefix frontend run build",
     "test": "node --test --test-force-exit tests/*.test.js",
-    "local": "node scripts/local.js"
+    "local": "node scripts/local.js",
+    "build:vercel": "VITE_REALTIME=polling npm run build"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
