@@ -9,7 +9,9 @@ fs.readdirSync(modelsDir).filter(f => f.endsWith('.js')).forEach(f => require(pa
 
 async function connectDB() {
   mongoose.set('strictQuery', true);
-  await mongoose.connect(config.mongoUri);
+  // Fail fast (instead of hanging until the host's timeout) when the database
+  // cannot be reached, e.g. Atlas Network Access does not allow this server.
+  await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 10000 });
   // Make sure the 2dsphere indexes exist before the first geo query.
   // createCollection first: an index cannot be built on a collection that does not exist yet.
   await Promise.all(Object.values(mongoose.models).map(async m => {
