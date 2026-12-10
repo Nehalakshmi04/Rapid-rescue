@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { CATEGORY_FROM_PATH } from '@/lib/catalog';
 import Header from '@/components/Header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,7 +33,12 @@ type Professional = {
 const ProfessionalHelp = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const { type } = useParams();
+  const { pathname } = useLocation();
+  // /professional/legal, /legal-services ... open with that category selected.
+  const [selectedCategory, setSelectedCategory] = useState(
+    CATEGORY_FROM_PATH[type || ''] || CATEGORY_FROM_PATH[pathname.slice(1)] || 'all'
+  );
 
   const categories = [
     { id: 'all', name: 'All Services', icon: Users },
@@ -143,9 +149,9 @@ const ProfessionalHelp = () => {
                 className="pl-10 h-12"
               />
             </div>
-            <Button variant="outline" className="h-12 px-6">
+            <Button variant="outline" className="h-12 px-6" onClick={() => { setSearchTerm(''); setSelectedCategory('all'); }}>
               <Filter className="mr-2 h-4 w-4" />
-              Filters
+              Clear filters
             </Button>
           </div>
 

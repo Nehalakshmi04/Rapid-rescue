@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Phone, User, Menu, LayoutDashboard, LogOut, Settings, ShieldCheck, Siren } from 'lucide-react';
+import { Phone, User, Menu, LayoutDashboard, LogOut, Settings, ShieldCheck, Siren, CalendarCheck } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -107,6 +107,10 @@ const Header = () => {
                   <DropdownMenuItem onClick={() => navigate('/profile')} className="cursor-pointer">
                     <User className="h-4 w-4 mr-2" />
                     Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate('/bookings')} className="cursor-pointer">
+                    <CalendarCheck className="h-4 w-4 mr-2" />
+                    My bookings
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => navigate('/settings')} className="cursor-pointer">
                     <Settings className="h-4 w-4 mr-2" />

@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useNavigate } from 'react-router-dom';
+import { PET_SERVICES } from '@/lib/catalog';
 import { 
   Heart, 
   Scissors, 
@@ -28,7 +29,7 @@ const PetCareServices = () => {
       description: 'Professional medical care for your pets',
       icon: Stethoscope,
       price: '₹500 - ₹2000',
-      path: '/veterinary-services'
+      path: '/book-pet-service?service=veterinary'
     },
     {
       title: 'Pet Grooming',
@@ -235,7 +236,7 @@ const PetCareServices = () => {
                 </div>
 
                 <div className="flex space-x-2">
-                  <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white">
+                  <Button onClick={() => navigate(`/book-pet-service?service=${PET_SERVICES.find(s => s.title === provider.service)?.slug || ''}`)} className="flex-1 bg-blue-600 hover:bg-blue-700 text-white">
                     Book Now
                   </Button>
                   <Button 
@@ -281,7 +282,7 @@ const PetCareServices = () => {
                     </li>
                   ))}
                 </ul>
-                <Button className={`w-full ${pkg.popular ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-600 hover:bg-gray-700'} text-white`}>
+                <Button onClick={() => navigate(`/book-pet-service?service=${pkg.name.split(' ')[0].toLowerCase()}-plan`)} className={`w-full ${pkg.popular ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-600 hover:bg-gray-700'} text-white`}>
                   Choose Plan
                 </Button>
               </CardContent>
@@ -332,11 +333,12 @@ const PetCareServices = () => {
             Join thousands of pet parents who trust us with their furry family members.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button className="bg-white text-blue-600 hover:bg-gray-100 font-semibold py-3 px-8 rounded-full">
+            <Button onClick={() => navigate('/book-pet-service')} className="bg-white text-blue-600 hover:bg-gray-100 font-semibold py-3 px-8 rounded-full">
               Book Service Now
             </Button>
             <Button
               variant="outline"
+              onClick={() => navigate('/register-professional')}
               className="border-2 border-white text-white hover:bg-white hover:text-blue-600 font-semibold py-3 px-8 rounded-full"
             >
               Become a Pet Care Provider

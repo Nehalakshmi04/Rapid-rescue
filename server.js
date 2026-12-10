@@ -30,6 +30,7 @@ app.use('/api/payments', require('./routes/payments'));
 app.use('/api/professionals', require('./routes/professionals'));
 app.use('/api/realtime', require('./routes/realtime'));
 app.use('/api/files', require('./routes/files'));
+app.use('/api/bookings', require('./routes/bookings'));
 app.use('/api', notFound);
 
 // In production, serve the built React app from the same port.

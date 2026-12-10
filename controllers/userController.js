@@ -93,3 +93,48 @@ exports.markNotificationsRead = asyncHandler(async (req, res) => {
   await Notification.updateMany({ user: req.user._id, isRead: false }, { isRead: true });
   res.json({ ok: true });
 });
+
+// GET /api/users/me/export  -> everything we store about the signed-in user
+exports.exportData = asyncHandler(async (req, res) => {
+  const Booking = require('../models/Booking');
+  const me = req.user._id;
+  const [requests, missions, notifications, bookings] = await Promise.all([
+    EmergencyRequest.find({ user: me }).lean(),
+    EmergencyRequest.find({ assignedTo: me }).select('-emergencyContacts').lean(),
+    Notification.find({ user: me }).lean(),
+    Booking.find({ user: me }).lean()
+  ]);
+  res.set('Content-Disposition', 'attachment; filename="rapid-rescue-my-data.json"');
+  res.json({ exportedAt: new Date(), profile: req.user.toPublicJSON(), requests, missions, notifications, bookings });
+});
+
+// DELETE /api/users/me  { password }  -> removes personal data and closes the account.
+// Requests stay for the volunteers' history, but no longer show who raised them.
+exports.deleteMe = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id).select('+password');
+  if (user.userType === 'admin') throw new HttpError(400, 'Admin accounts cannot be deleted here.');
+  if (!(await user.comparePassword(String((req.body && req.body.password) || '')))) {
+    throw new HttpError(400, 'Password is incorrect.');
+  }
+  const open = await EmergencyRequest.countDocuments({
+    $or: [{ user: user._id }, { assignedTo: user._id }],
+    status: { $in: EmergencyRequest.OPEN_STATUSES }
+  });
+  if (open) throw new HttpError(400, 'Close or cancel your active request before deleting your account.');
+
+  const Booking = require('../models/Booking');
+  const tag = user._id.toString();
+  await Promise.all([
+    Notification.deleteMany({ user: user._id }),
+    Booking.updateMany({ user: user._id }, { $unset: { user: 1 } })
+  ]);
+  user.name = 'Deleted user';
+  user.email = `deleted-${tag}@deleted.invalid`;
+  user.phoneNumber = `deleted-${tag}`;
+  user.emergencyContacts = [];
+  user.isAvailable = false;
+  user.isBlocked = true;
+  user.password = require('crypto').randomBytes(24).toString('hex');
+  await user.save({ validateBeforeSave: false });
+  res.json({ ok: true });
+});

@@ -77,3 +77,23 @@ export interface AppNotification {
   priority: string;
   createdAt: string;
 }
+
+export interface Booking {
+  _id: string;
+  kind: 'consultation' | 'petService' | 'vetVisit' | 'providerApplication' | 'contactMessage';
+  user?: { _id: string; name: string; email: string; phoneNumber: string } | string;
+  provider?: { id?: string; name?: string; specialty?: string };
+  service?: string;
+  date?: string;
+  time?: string;
+  name: string;
+  email?: string;
+  phone: string;
+  notes?: string;
+  petName?: string;
+  petType?: string;
+  price?: string;
+  status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'rejected';
+  adminNote?: string;
+  createdAt: string;
+}

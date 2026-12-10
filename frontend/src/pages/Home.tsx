@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
 import ServiceCard from '@/components/ServiceCard';
 import EmergencyButton from '@/components/EmergencyButton';
@@ -273,30 +273,30 @@ const Home = () => {
             <div>
               <h3 className="font-semibold mb-3">Emergency</h3>
               <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition-colors">Accident Help</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Elderly Care</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Women Safety</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Fire Emergency</a></li>
+                <li><Link to="/emergency/accident" className="hover:text-white transition-colors">Accident Help</Link></li>
+                <li><Link to="/emergency/elderly" className="hover:text-white transition-colors">Elderly Care</Link></li>
+                <li><Link to="/women-safety" className="hover:text-white transition-colors">Women Safety</Link></li>
+                <li><Link to="/emergency/fire" className="hover:text-white transition-colors">Fire Emergency</Link></li>
               </ul>
             </div>
             
             <div>
               <h3 className="font-semibold mb-3">Professional</h3>
               <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition-colors">Mental Health</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Legal Aid</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Financial Advisory</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Tutoring</a></li>
+                <li><Link to="/professional/mental-health" className="hover:text-white transition-colors">Mental Health</Link></li>
+                <li><Link to="/professional/legal" className="hover:text-white transition-colors">Legal Aid</Link></li>
+                <li><Link to="/professional/financial" className="hover:text-white transition-colors">Financial Advisory</Link></li>
+                <li><Link to="/professional/tutoring" className="hover:text-white transition-colors">Tutoring</Link></li>
               </ul>
             </div>
             
             <div>
               <h3 className="font-semibold mb-3">Support</h3>
               <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition-colors">Help Center</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Contact Us</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Privacy Policy</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Terms of Service</a></li>
+                <li><Link to="/help" className="hover:text-white transition-colors">Help Center</Link></li>
+                <li><Link to="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>
+                <li><Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+                <li><Link to="/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
               </ul>
             </div>
           </div>
