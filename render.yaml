@@ -1,0 +1,23 @@
+# One-click deploy on Render (https://render.com). Express serves the API,
+# Socket.IO and the built React app from a single web service.
+services:
+  - type: web
+    name: rapid-rescue
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm run seed && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false        # paste your MongoDB Atlas connection string
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: VITE_GOOGLE_MAPS_API_KEY
+        sync: false        # optional
