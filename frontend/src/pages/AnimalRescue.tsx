@@ -110,13 +110,16 @@ const AnimalRescue = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-orange-50">
+    <div className="min-h-screen rr-page-bg">
       <Header />
       
       {/* Hero Section */}
-      <section className="container mx-auto px-4 py-16 text-center">
+      <section className="relative overflow-hidden">
+        <div className="rr-grid-bg absolute inset-x-0 top-0 h-[560px]" aria-hidden="true" />
+        <div className="container relative mx-auto px-4 pb-14 pt-14 text-center md:pt-20">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-green-600 via-orange-600 to-red-600 bg-clip-text text-transparent">
+          <span className="rr-eyebrow mb-5">Animal rescue</span>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold mb-6 text-ink leading-[1.05]">
             Animal Rescue & Emergency
           </h1>
           <p className="text-xl md:text-2xl text-gray-700 mb-8 leading-relaxed">
@@ -126,20 +129,21 @@ const AnimalRescue = () => {
           <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-12">
             <Button
               onClick={() => handleQuickCall('1962')}
-              className="bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-8 rounded-full text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 animate-pulse"
+              className="bg-red-600 hover:bg-red-700 text-white font-bold h-14 px-7 rounded-2xl text-base shadow-glow transition-all duration-200"
             >
               <Phone className="mr-2 h-6 w-6" />
               Animal Helpline 1962
             </Button>
             <Button
               onClick={() => document.getElementById('rescue-form')?.scrollIntoView({ behavior: 'smooth' })}
-              className="bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-8 rounded-full text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+              className="bg-green-600 hover:bg-green-700 text-white font-bold h-14 px-7 rounded-2xl text-base shadow-soft hover:shadow-lift transition-all duration-200"
             >
               <Heart className="mr-2 h-6 w-6" />
               Report Animal in Need
             </Button>
           </div>
         </div>
+      </div>
       </section>
 
       {/* Animal Rescue Request Form */}
@@ -235,13 +239,13 @@ const AnimalRescue = () => {
       {/* Emergency Contacts */}
       <section className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Animal Emergency Contacts</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">Animal Emergency Contacts</h2>
           <p className="text-lg text-gray-600">Quick access to animal rescue helplines</p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto mb-16">
           {emergencyContacts.map((contact, index) => (
-            <Card key={index} className="text-center hover:shadow-lg transition-shadow">
+            <Card key={index} className="text-center hover:shadow-lift transition-shadow">
               <CardContent className="p-6">
                 <div className="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Phone className="h-8 w-8 text-green-600" />
@@ -264,13 +268,13 @@ const AnimalRescue = () => {
       {/* Nearby Animal Rescuers */}
       <section className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Nearby Animal Rescuers</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">Nearby Animal Rescuers</h2>
           <p className="text-lg text-gray-600">Trained professionals and volunteers ready to help</p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-16">
           {nearbyRescuers.map((rescuer, index) => (
-            <Card key={index} className="shadow-lg hover:shadow-xl transition-shadow">
+            <Card key={index} className="shadow-soft hover:shadow-lift transition-shadow">
               <CardHeader className="text-center">
                 <div className="w-16 h-16 bg-orange-100 rounded-full mx-auto mb-3 flex items-center justify-center">
                   <Heart className="h-8 w-8 text-orange-600" />
@@ -321,7 +325,7 @@ const AnimalRescue = () => {
       {/* Rescue Guidelines */}
       <section className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Rescue Guidelines</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">Rescue Guidelines</h2>
           <p className="text-lg text-gray-600">Important steps to follow when helping animals</p>
         </div>
         
@@ -337,12 +341,12 @@ const AnimalRescue = () => {
 
       {/* Call to Action */}
       <section className="container mx-auto px-4 py-16 text-center">
-        <div className="bg-gradient-to-r from-green-600 to-orange-600 rounded-3xl p-8 md:p-12 text-white">
+        <div className="rr-cta rounded-3xl p-8 md:p-12 text-white">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Join the Animal Rescue Network</h2>
           <p className="text-lg mb-8 opacity-90 max-w-2xl mx-auto">
             Become an animal rescue volunteer and help create a compassionate community for all beings.
           </p>
-          <Button onClick={() => navigate('/signup?type=volunteer')} className="bg-white text-green-600 hover:bg-gray-100 font-semibold py-3 px-8 rounded-full">
+          <Button onClick={() => navigate('/signup?type=volunteer')} className="bg-white text-green-600 hover:bg-gray-100 font-semibold h-12 px-7 rounded-xl">
             <Users className="mr-2 h-5 w-5" />
             Become a Rescue Volunteer
           </Button>

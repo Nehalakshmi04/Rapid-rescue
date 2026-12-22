@@ -1,9 +1,5 @@
-
 import React from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LucideIcon } from 'lucide-react';
-import { postData } from '../api';
+import { ArrowRight, LucideIcon } from 'lucide-react';
 
 interface ServiceCardProps {
   title: string;
@@ -14,62 +10,27 @@ interface ServiceCardProps {
   onClick: () => void;
 }
 
-const ServiceCard: React.FC<ServiceCardProps> = ({
-  title,
-  description,
-  icon: Icon,
-  isEmergency = false,
-  isProfessional = false,
-  onClick
-}) => {
-  const getCardStyles = () => {
-    if (isEmergency) {
-      return "border-red-200 hover:border-red-400 hover:shadow-red-100";
-    }
-    if (isProfessional) {
-      return "border-blue-200 hover:border-blue-400 hover:shadow-blue-100";
-    }
-    return "border-green-200 hover:border-green-400 hover:shadow-green-100";
-  };
+const THEMES = {
+  emergency: { tile: 'bg-red-600 text-white shadow-glow', blob: 'bg-red-50', action: 'text-red-600', label: 'Get help now' },
+  professional: { tile: 'bg-blue-50 text-blue-600', blob: 'bg-blue-50', action: 'text-blue-600', label: 'Book a session' },
+  pet: { tile: 'bg-green-50 text-green-600', blob: 'bg-green-50', action: 'text-green-700', label: 'Request help' },
+};
 
-  const getIconStyles = () => {
-    if (isEmergency) {
-      return "bg-red-100 text-red-600";
-    }
-    if (isProfessional) {
-      return "bg-blue-100 text-blue-600";
-    }
-    return "bg-green-100 text-green-600";
-  };
-
-  const getButtonStyles = () => {
-    if (isEmergency) {
-      return "bg-red-600 hover:bg-red-700";
-    }
-    if (isProfessional) {
-      return "bg-blue-600 hover:bg-blue-700";
-    }
-    return "bg-green-600 hover:bg-green-700";
-  };
-
+/** A clickable service tile: icon, title, short text and an action link. */
+const ServiceCard: React.FC<ServiceCardProps> = ({ title, description, icon: Icon, isEmergency = false, isProfessional = false, onClick }) => {
+  const t = isEmergency ? THEMES.emergency : isProfessional ? THEMES.professional : THEMES.pet;
   return (
-    <Card className={`cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg ${getCardStyles()}`}>
-      <CardHeader className="text-center pb-3">
-        <div className={`w-16 h-16 rounded-full ${getIconStyles()} flex items-center justify-center mx-auto mb-3`}>
-          <Icon className="h-8 w-8" />
-        </div>
-        <CardTitle className="text-lg font-semibold text-gray-800">{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="text-center">
-        <p className="text-gray-600 text-sm mb-4 leading-relaxed">{description}</p>
-        <Button
-          onClick={onClick}
-          className={`w-full ${getButtonStyles()} text-white font-medium py-2 rounded-lg transition-colors`}
-        >
-          {isEmergency ? 'Get Help Now' : isProfessional ? 'Book Service' : 'Request Help'}
-        </Button>
-      </CardContent>
-    </Card>
+    <button type="button" onClick={onClick} className="rr-card rr-card-hover group relative flex h-full flex-col overflow-hidden p-6 text-left">
+      <span className={`absolute -right-10 -top-10 h-28 w-28 rounded-full ${t.blob} transition-transform duration-500 group-hover:scale-150`} aria-hidden="true" />
+      <span className={`relative flex h-12 w-12 items-center justify-center rounded-2xl ${t.tile}`}>
+        <Icon className="h-6 w-6" />
+      </span>
+      <span className="relative mt-5 font-display text-lg font-bold text-ink">{title}</span>
+      <span className="relative mt-1.5 flex-1 text-sm leading-relaxed text-slate-500">{description}</span>
+      <span className={`relative mt-5 inline-flex items-center gap-1 text-sm font-semibold ${t.action}`}>
+        {t.label} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+      </span>
+    </button>
   );
 };
 

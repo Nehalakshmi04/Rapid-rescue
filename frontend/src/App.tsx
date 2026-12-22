@@ -1,4 +1,6 @@
-import { BrowserRouter as Router, Navigate, Routes, Route, useParams } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Routes, Route, useLocation, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import Footer from '@/components/Footer';
 import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 import { AuthProvider } from '@/lib/auth';
@@ -45,11 +47,27 @@ function PetCareAlias() {
   return <PetCareServices />;
 }
 
+// Footer on public pages; app screens (dashboards, live tracking, sign-in) stay full height.
+const NO_FOOTER = ['/login', '/signup', '/admin', '/volunteer-dashboard', '/helpseeker-dashboard', '/track/'];
+function FooterGate() {
+  const { pathname } = useLocation();
+  if (NO_FOOTER.some(p => pathname.startsWith(p))) return null;
+  return <Footer />;
+}
+
+// Start each new page at the top.
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
+
 function App() {
   return (
     <AuthProvider>
       <Router>
-        <div className="App">
+        <ScrollToTop />
+        <div className="App min-h-screen">
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/home" element={<Home />} />
@@ -101,6 +119,7 @@ function App() {
 
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <FooterGate />
           <Toaster />
           <Sonner position="top-center" richColors closeButton />
         </div>

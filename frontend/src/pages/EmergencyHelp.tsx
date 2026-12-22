@@ -87,19 +87,19 @@ const EmergencyHelp = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-orange-50">
+    <div className="min-h-screen rr-page-bg">
       <Header />
       <div className="container mx-auto max-w-5xl px-4 py-8">
         <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-red-600 md:text-4xl">Request emergency help</h1>
+            <h1 className="text-3xl md:text-4xl font-extrabold text-ink md:text-4xl">Request emergency help</h1>
             <p className="mt-1 text-gray-600">Nearby verified volunteers are alerted the moment you send this.</p>
           </div>
           {Helplines}
         </div>
 
         {!loading && !user && (
-          <Card className="mx-auto max-w-xl border-red-200 shadow-lg">
+          <Card className="mx-auto max-w-xl border-red-200 shadow-soft">
             <CardContent className="space-y-4 p-6 text-center">
               <AlertTriangle className="mx-auto h-10 w-10 text-red-600" />
               <h2 className="text-xl font-semibold">Sign in to send an SOS</h2>

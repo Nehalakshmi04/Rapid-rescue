@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AuthLayout from '@/components/AuthLayout';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ArrowLeft, Shield, Users, Upload, Loader2, Check, FileText } from 'lucide-react';
 import { toast } from 'sonner';
@@ -76,40 +76,26 @@ const Signup = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-red-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-lg py-6">
-        <Button onClick={() => navigate('/')} variant="ghost" className="mb-6 text-gray-600 hover:text-gray-800">
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Home
-        </Button>
+    <AuthLayout>
+          <div className="mb-6">
+            <h1 className="text-3xl font-extrabold text-ink sm:text-4xl">Join Rapid Rescue</h1>
+            <p className="mt-2 text-slate-500">{isVolunteer ? 'Become a verified volunteer and help people near you.' : 'A free account so help is always one tap away.'}</p>
 
-        <Card className="shadow-xl border-0 bg-white/90 backdrop-blur">
-          <CardHeader className="text-center pb-4">
-            <div className={`p-3 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center ${
-              isVolunteer ? 'bg-gradient-to-r from-blue-600 to-green-600' : 'bg-gradient-to-r from-red-600 to-blue-600'
-            }`}>
-              {isVolunteer ? <Users className="h-8 w-8 text-white" /> : <Shield className="h-8 w-8 text-white" />}
-            </div>
-            <CardTitle className="text-2xl font-bold bg-gradient-to-r from-red-600 to-blue-600 bg-clip-text text-transparent">
-              Join Rapid Rescue
-            </CardTitle>
-            <p className="text-gray-600 mt-2">{isVolunteer ? 'Become a community hero' : 'Get help when you need it'}</p>
-
-            <div className="mt-4 grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1">
+            <div className="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
               {(['helpseeker', 'volunteer'] as const).map(t => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => { setSearchParams({ type: t }); setError(''); }}
-                  className={`rounded-md py-2 text-sm font-semibold transition ${userType === t ? 'bg-white shadow text-slate-900' : 'text-slate-500 hover:text-slate-700'}`}
+                  className={`rounded-lg py-2.5 text-sm font-semibold transition ${userType === t ? 'bg-white shadow-soft text-ink' : 'text-slate-500 hover:text-slate-700'}`}
                 >
                   {t === 'volunteer' ? 'I want to volunteer' : 'I may need help'}
                 </button>
               ))}
             </div>
-          </CardHeader>
+          </div>
 
-          <CardContent>
+          <div>
             <form onSubmit={handleSignup} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Full name</Label>
@@ -189,14 +175,14 @@ const Signup = () => {
               <Button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-12 bg-gradient-to-r from-red-600 to-blue-600 hover:from-red-700 hover:to-blue-700 text-white font-semibold text-lg"
+                className="w-full h-12 bg-red-600 hover:bg-red-700 shadow-glow text-white font-semibold text-lg"
               >
                 {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Create account'}
               </Button>
             </form>
 
             {isVolunteer && (
-              <div className="mt-6 rounded-lg bg-blue-50 p-4 text-sm">
+              <div className="mt-6 rounded-2xl border border-blue-100 bg-blue-50/70 p-4 text-sm">
                 <h4 className="mb-2 font-semibold text-blue-800">How verification works</h4>
                 <ol className="list-decimal space-y-1 pl-5 text-blue-700">
                   <li>You sign up and upload your ID.</li>
@@ -207,12 +193,10 @@ const Signup = () => {
             )}
 
             <p className="mt-6 text-center text-sm text-gray-600">
-              Already have an account? <Link to="/login" className="font-medium text-blue-600 hover:underline">Sign in</Link>
+              Already have an account? <Link to="/login" className="font-medium text-red-600 underline-offset-4 hover:underline">Sign in</Link>
             </p>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+          </div>
+    </AuthLayout>
   );
 };
 

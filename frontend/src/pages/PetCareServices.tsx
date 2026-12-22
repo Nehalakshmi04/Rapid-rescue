@@ -123,13 +123,16 @@ const PetCareServices = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+    <div className="min-h-screen rr-page-bg">
       <Header />
       
       {/* Hero Section */}
-      <section className="container mx-auto px-4 py-16 text-center">
+      <section className="relative overflow-hidden">
+        <div className="rr-grid-bg absolute inset-x-0 top-0 h-[560px]" aria-hidden="true" />
+        <div className="container relative mx-auto px-4 pb-14 pt-14 text-center md:pt-20">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-600 via-green-600 to-purple-600 bg-clip-text text-transparent">
+          <span className="rr-eyebrow mb-5">Pet services</span>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold mb-6 text-ink leading-[1.05]">
             Professional Pet Care Services
           </h1>
           <p className="text-xl md:text-2xl text-gray-700 mb-8 leading-relaxed">
@@ -139,7 +142,7 @@ const PetCareServices = () => {
           <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-12">
             <Button
               onClick={() => navigate('/book-pet-service')}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-full text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold h-14 px-7 rounded-2xl text-base shadow-soft hover:shadow-lift transition-all duration-200"
             >
               <Heart className="mr-2 h-6 w-6" />
               Book Pet Service
@@ -147,18 +150,19 @@ const PetCareServices = () => {
             <Button
               onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}
               variant="outline"
-              className="border-2 border-green-600 text-green-600 hover:bg-green-50 font-semibold py-4 px-8 rounded-full text-lg"
+              className="border-2 border-green-600 text-green-600 hover:bg-green-50 font-semibold h-14 px-7 rounded-2xl text-base"
             >
               View All Services
             </Button>
           </div>
         </div>
+      </div>
       </section>
 
       {/* Pet Care Services */}
       <section id="services" className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Our Pet Care Services</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">Our Pet Care Services</h2>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
             From routine care to specialized services, we have everything your pet needs.
           </p>
@@ -166,7 +170,7 @@ const PetCareServices = () => {
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto mb-16">
           {petServices.map((service, index) => (
-            <Card key={index} className="cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-lg border-blue-200 hover:border-blue-400">
+            <Card key={index} className="cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-lift border-blue-200 hover:border-blue-400">
               <CardHeader className="text-center pb-3">
                 <div className="w-16 h-16 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-3">
                   <service.icon className="h-8 w-8" />
@@ -191,13 +195,13 @@ const PetCareServices = () => {
       {/* Featured Service Providers */}
       <section className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Featured Service Providers</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">Featured Service Providers</h2>
           <p className="text-lg text-gray-600">Top-rated professionals near you</p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-16">
           {featuredProviders.map((provider, index) => (
-            <Card key={index} className="shadow-lg hover:shadow-xl transition-shadow">
+            <Card key={index} className="shadow-soft hover:shadow-lift transition-shadow">
               <CardHeader className="text-center">
                 <div className="w-16 h-16 bg-green-100 rounded-full mx-auto mb-3 flex items-center justify-center">
                   <Heart className="h-8 w-8 text-green-600" />
@@ -257,7 +261,7 @@ const PetCareServices = () => {
       {/* Care Packages */}
       <section className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Pet Care Packages</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">Pet Care Packages</h2>
           <p className="text-lg text-gray-600">Comprehensive care plans for your furry friends</p>
         </div>
         
@@ -271,7 +275,7 @@ const PetCareServices = () => {
               )}
               <CardHeader className="text-center">
                 <CardTitle className="text-xl mb-2">{pkg.name}</CardTitle>
-                <p className="text-3xl font-bold text-blue-600">{pkg.price}</p>
+                <p className="text-3xl md:text-4xl font-extrabold text-ink">{pkg.price}</p>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-3 mb-6">
@@ -294,7 +298,7 @@ const PetCareServices = () => {
       {/* How It Works */}
       <section className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">How It Works</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">How It Works</h2>
           <p className="text-lg text-gray-600">Simple steps to get the best care for your pet</p>
         </div>
         
@@ -327,19 +331,19 @@ const PetCareServices = () => {
 
       {/* Call to Action */}
       <section className="container mx-auto px-4 py-16 text-center">
-        <div className="bg-gradient-to-r from-blue-600 to-green-600 rounded-3xl p-8 md:p-12 text-white">
+        <div className="rr-cta rounded-3xl p-8 md:p-12 text-white">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to Give Your Pet the Best Care?</h2>
           <p className="text-lg mb-8 opacity-90 max-w-2xl mx-auto">
             Join thousands of pet parents who trust us with their furry family members.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button onClick={() => navigate('/book-pet-service')} className="bg-white text-blue-600 hover:bg-gray-100 font-semibold py-3 px-8 rounded-full">
+            <Button onClick={() => navigate('/book-pet-service')} className="bg-white text-blue-600 hover:bg-gray-100 font-semibold h-12 px-7 rounded-xl">
               Book Service Now
             </Button>
             <Button
               variant="outline"
               onClick={() => navigate('/register-professional')}
-              className="border-2 border-white text-white hover:bg-white hover:text-blue-600 font-semibold py-3 px-8 rounded-full"
+              className="border border-white/40 bg-white/5 text-white hover:bg-white hover:text-blue-600 font-semibold h-12 px-7 rounded-xl"
             >
               Become a Pet Care Provider
             </Button>

@@ -139,7 +139,7 @@ export default function TrackRequest() {
   const v = request.assignedTo;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50">
+    <div className="min-h-screen rr-page-bg">
       <Header />
       <div className="container mx-auto max-w-6xl px-4 py-6">
         <Link to={user?.userType === 'admin' ? '/admin' : '/helpseeker-dashboard'} className="mb-4 inline-flex items-center text-sm text-slate-600 hover:text-slate-900">

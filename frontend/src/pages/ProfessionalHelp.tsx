@@ -123,13 +123,13 @@ const ProfessionalHelp = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+    <div className="min-h-screen rr-page-bg">
       <Header />
       
       {/* Hero Section */}
       <section className="container mx-auto px-4 py-12">
         <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+          <h1 className="text-4xl md:text-5xl font-extrabold mb-4 text-ink leading-[1.08]">
             Professional Help Services
           </h1>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
@@ -174,7 +174,7 @@ const ProfessionalHelp = () => {
         {/* Professionals Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
           {filteredProfessionals.map((professional) => (
-            <Card key={professional.id} className="shadow-lg hover:shadow-xl transition-shadow border-0 bg-white">
+            <Card key={professional.id} className="shadow-soft hover:shadow-lift transition-shadow border-0 bg-white">
               <CardHeader className="text-center pb-4">
                 <div className="w-20 h-20 bg-gray-200 rounded-full mx-auto mb-4 flex items-center justify-center">
                   <Users className="h-10 w-10 text-gray-400" />
@@ -266,7 +266,7 @@ const ProfessionalHelp = () => {
       {/* Why Choose Professional Help */}
       <section className="container mx-auto px-4 py-16 bg-white rounded-3xl shadow-lg mb-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold mb-4 text-gray-800">Why Choose Our Professional Services?</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">Why Choose Our Professional Services?</h2>
           <p className="text-lg text-gray-600">Verified, affordable, and accessible professional help</p>
         </div>
         

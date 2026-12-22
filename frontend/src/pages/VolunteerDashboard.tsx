@@ -179,7 +179,7 @@ const VolunteerDashboard = () => {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+    <div className="min-h-screen rr-page-bg">
       <Header />
       <div className="container mx-auto max-w-6xl px-4 py-8">
         {/* Header row */}
@@ -245,7 +245,7 @@ const VolunteerDashboard = () => {
           <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-blue-600" /></div>
         ) : mission ? (
           /* Active mission */
-          <Card className="mb-6 border-2 border-blue-300 shadow-lg">
+          <Card className="mb-6 border-2 border-blue-300 shadow-soft">
             <CardHeader className="pb-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle className="flex items-center gap-2 text-xl">
