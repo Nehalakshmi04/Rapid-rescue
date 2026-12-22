@@ -161,13 +161,13 @@ const Settings = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+    <div className="min-h-screen rr-page-bg">
       <Header />
       
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-800 mb-2">Settings</h1>
+            <h1 className="text-3xl md:text-4xl font-extrabold text-ink mb-2">Settings</h1>
             <p className="text-gray-600">
               Manage your account preferences and privacy settings
             </p>

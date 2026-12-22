@@ -3,7 +3,7 @@ import { STATUS_META } from '@/lib/constants';
 export default function StatusBadge({ status, className = '' }: { status: string; className?: string }) {
   const m = STATUS_META[status] || STATUS_META.pending;
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${m.cls} ${className}`}>
+    <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold ${m.cls} ${className}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${m.dot} ${['pending', 'accepted'].includes(status) ? 'animate-pulse' : ''}`} />
       {m.label}
     </span>

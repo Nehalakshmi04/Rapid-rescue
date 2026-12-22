@@ -103,13 +103,16 @@ const PetCare = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50">
+    <div className="min-h-screen rr-page-bg">
       <Header />
       
       {/* Hero Section */}
-      <section className="container mx-auto px-4 py-16 text-center">
+      <section className="relative overflow-hidden">
+        <div className="rr-grid-bg absolute inset-x-0 top-0 h-[560px]" aria-hidden="true" />
+        <div className="container relative mx-auto px-4 pb-14 pt-14 text-center md:pt-20">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-green-600 via-blue-600 to-purple-600 bg-clip-text text-transparent">
+          <span className="rr-eyebrow mb-5">Pet care</span>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold mb-6 text-ink leading-[1.05]">
             Pet Care & Animal Rescue
           </h1>
           <p className="text-xl md:text-2xl text-gray-700 mb-8 leading-relaxed">
@@ -119,7 +122,7 @@ const PetCare = () => {
           <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-12">
             <Button
               onClick={handleEmergencyReport}
-              className="bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-8 rounded-full text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
+              className="bg-red-600 hover:bg-red-700 text-white font-bold h-14 px-7 rounded-2xl text-base shadow-soft hover:shadow-lift transition-all duration-200"
             >
               <AlertTriangle className="mr-2 h-6 w-6" />
               Report Animal Emergency
@@ -127,18 +130,19 @@ const PetCare = () => {
             <Button
               onClick={() => navigate('/petcare/services')}
               variant="outline"
-              className="border-2 border-green-600 text-green-600 hover:bg-green-50 font-semibold py-4 px-8 rounded-full text-lg"
+              className="border-2 border-green-600 text-green-600 hover:bg-green-50 font-semibold h-14 px-7 rounded-2xl text-base"
             >
               Browse Pet Services
             </Button>
           </div>
         </div>
+      </div>
       </section>
 
       {/* Emergency Animal Rescue */}
       <section className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Emergency Animal Rescue</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">Emergency Animal Rescue</h2>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
             Report injured or distressed animals and connect with nearby rescuers and veterinarians immediately.
           </p>
@@ -161,7 +165,7 @@ const PetCare = () => {
       {/* Professional Pet Care Services */}
       <section className="container mx-auto px-4 py-16 bg-white rounded-3xl shadow-lg">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Professional Pet Care</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">Professional Pet Care</h2>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
             Access verified pet care professionals for veterinary care, grooming, training, and boarding services.
           </p>
@@ -184,13 +188,13 @@ const PetCare = () => {
       {/* Nearby Veterinarians */}
       <section className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Nearby Veterinarians</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">Nearby Veterinarians</h2>
           <p className="text-lg text-gray-600">Find qualified veterinarians near your location</p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
           {nearbyVets.map((vet, index) => (
-            <Card key={index} className="shadow-lg hover:shadow-xl transition-shadow">
+            <Card key={index} className="shadow-soft hover:shadow-lift transition-shadow">
               <CardHeader className="text-center">
                 <div className="w-16 h-16 bg-green-100 rounded-full mx-auto mb-3 flex items-center justify-center">
                   <Heart className="h-8 w-8 text-green-600" />
@@ -249,7 +253,7 @@ const PetCare = () => {
       {/* How to Help Animals */}
       <section className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">How to Help Animals</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">How to Help Animals</h2>
           <p className="text-lg text-gray-600">Simple steps to make a difference in animal lives</p>
         </div>
         
@@ -282,7 +286,7 @@ const PetCare = () => {
 
       {/* Call to Action */}
       <section className="container mx-auto px-4 py-16 text-center">
-        <div className="bg-gradient-to-r from-green-600 to-blue-600 rounded-3xl p-8 md:p-12 text-white">
+        <div className="rr-cta rounded-3xl p-8 md:p-12 text-white">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">Join the Animal Rescue Community</h2>
           <p className="text-lg mb-8 opacity-90 max-w-2xl mx-auto">
             Become a volunteer rescuer, veterinarian, or simply someone who cares about animal welfare.
@@ -290,14 +294,14 @@ const PetCare = () => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button
               onClick={() => navigate('/signup?type=volunteer&category=petcare')}
-              className="bg-white text-green-600 hover:bg-gray-100 font-semibold py-3 px-8 rounded-full"
+              className="bg-white text-green-600 hover:bg-gray-100 font-semibold h-12 px-7 rounded-xl"
             >
               Become a Pet Rescuer
             </Button>
             <Button
               onClick={() => navigate('/petcare/register-professional')}
               variant="outline"
-              className="border-2 border-white text-white hover:bg-white hover:text-green-600 font-semibold py-3 px-8 rounded-full"
+              className="border border-white/40 bg-white/5 text-white hover:bg-white hover:text-green-600 font-semibold h-12 px-7 rounded-xl"
             >
               Register as Professional
             </Button>

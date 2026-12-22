@@ -81,7 +81,7 @@ const BookConsultation = () => {
 
   if (done) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+      <div className="min-h-screen rr-page-bg">
         <Header />
         <div className="container mx-auto max-w-lg px-4 py-16">
           <Card className="text-center">
@@ -101,7 +101,7 @@ const BookConsultation = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+    <div className="min-h-screen rr-page-bg">
       <Header />
       <div className="container mx-auto px-4 py-8">
         <Button variant="ghost" onClick={() => navigate(-1)} className="mb-6">

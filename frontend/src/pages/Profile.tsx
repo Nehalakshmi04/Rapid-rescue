@@ -39,13 +39,13 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+    <div className="min-h-screen rr-page-bg">
       <Header />
       <div className="container mx-auto max-w-4xl px-4 py-8">
         <Card className="mb-6 overflow-hidden">
-          <div className="h-20 bg-gradient-to-r from-red-600 to-blue-600" />
+          <div className="rr-cta h-24" />
           <CardContent className="-mt-10 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-end">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-blue-100 text-3xl font-bold text-blue-700 shadow">
+            <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-white bg-gradient-to-br from-red-500 to-red-700 font-display text-3xl font-extrabold text-white shadow-lift">
               {user.name[0]}
             </div>
             <div className="flex-1">

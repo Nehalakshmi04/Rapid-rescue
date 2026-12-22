@@ -70,19 +70,23 @@ const About = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-red-50">
+    <div className="min-h-screen rr-page-bg">
       <Header />
       
       {/* Hero Section */}
-      <section className="container mx-auto px-4 py-16 text-center">
+      <section className="relative overflow-hidden">
+        <div className="rr-grid-bg absolute inset-x-0 top-0 h-[560px]" aria-hidden="true" />
+        <div className="container relative mx-auto px-4 pb-14 pt-14 text-center md:pt-20">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-red-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
+          <span className="rr-eyebrow mb-5">Our story</span>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold mb-6 text-ink leading-[1.05]">
             About Rapid Rescue
           </h1>
           <p className="text-xl md:text-2xl text-gray-700 mb-8 leading-relaxed">
             Connecting communities through technology to provide instant help when it matters most.
           </p>
         </div>
+      </div>
       </section>
 
       {/* Mission & Vision */}
@@ -115,7 +119,7 @@ const About = () => {
       {/* Key Features */}
       <section className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Why Choose Rapid Rescue?</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">Why Choose Rapid Rescue?</h2>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
             Our platform combines cutting-edge technology with human compassion to deliver unmatched emergency response services.
           </p>
@@ -123,7 +127,7 @@ const About = () => {
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
           {features.map((feature, index) => (
-            <Card key={index} className="text-center hover:shadow-lg transition-shadow">
+            <Card key={index} className="text-center hover:shadow-lift transition-shadow">
               <CardContent className="p-6">
                 <feature.icon className="h-12 w-12 text-blue-600 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold mb-2">{feature.title}</h3>
@@ -136,7 +140,7 @@ const About = () => {
 
       {/* Statistics */}
       <section className="container mx-auto px-4 py-16">
-        <div className="bg-gradient-to-r from-red-600 to-blue-600 rounded-3xl p-8 md:p-12 text-white">
+        <div className="rr-cta rounded-3xl p-8 md:p-12 text-white">
           <div className="text-center mb-8">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">Our Impact</h2>
             <p className="text-lg opacity-90">Making a difference, one rescue at a time</p>
@@ -156,7 +160,7 @@ const About = () => {
       {/* How It Started */}
       <section className="container mx-auto px-4 py-16">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-8 text-gray-800">How It All Started</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-8 text-ink">How It All Started</h2>
           <div className="bg-white rounded-2xl p-8 shadow-lg">
             <p className="text-lg text-gray-700 leading-relaxed mb-6">
               Rapid Rescue was born from a simple yet powerful idea: what if help was always just a tap away? 
@@ -175,13 +179,13 @@ const About = () => {
       {/* Our Team */}
       <section className="container mx-auto px-4 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Our Network</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">Our Network</h2>
           <p className="text-lg text-gray-600">Meet the heroes who make Rapid Rescue possible</p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
           {team.map((member, index) => (
-            <Card key={index} className="text-center hover:shadow-lg transition-shadow">
+            <Card key={index} className="text-center hover:shadow-lift transition-shadow">
               <CardContent className="p-8">
                 <member.icon className="h-16 w-16 text-blue-600 mx-auto mb-4" />
                 <h3 className="text-xl font-semibold mb-3">{member.name}</h3>
@@ -194,22 +198,22 @@ const About = () => {
 
       {/* Call to Action */}
       <section className="container mx-auto px-4 py-16">
-        <div className="bg-gradient-to-r from-green-100 to-blue-100 rounded-3xl p-8 md:p-12 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Join Our Mission</h2>
+        <div className="rounded-3xl border border-slate-200/70 bg-gradient-to-br from-green-50 via-white to-blue-50 p-8 md:p-12 text-center shadow-soft">
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">Join Our Mission</h2>
           <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
             Be part of a community that's making the world safer, one rescue at a time. Whether you need help or want to help others, we're here for you.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button
               onClick={() => navigate('/signup?type=volunteer')}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-full"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold h-12 px-7 rounded-xl"
             >
               Become a Volunteer
             </Button>
             <Button
               onClick={() => navigate('/signup?type=helpseeker')}
               variant="outline"
-              className="border-2 border-blue-600 text-blue-600 hover:bg-blue-50 font-semibold py-3 px-8 rounded-full"
+              className="border-2 border-blue-600 text-blue-600 hover:bg-blue-50 font-semibold h-12 px-7 rounded-xl"
             >
               Get Help When Needed
             </Button>
@@ -220,7 +224,7 @@ const About = () => {
       {/* Contact */}
       <section className="container mx-auto px-4 py-16">
         <div className="text-center">
-          <h2 className="text-3xl font-bold mb-4 text-gray-800">Get In Touch</h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-4 text-ink">Get In Touch</h2>
           <p className="text-lg text-gray-600 mb-8">
             Have questions? We're here to help 24/7
           </p>

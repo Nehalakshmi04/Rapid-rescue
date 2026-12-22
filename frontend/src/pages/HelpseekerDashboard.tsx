@@ -39,7 +39,7 @@ const HelpseekerDashboard = () => {
   const past = items?.filter(r => r !== active) || [];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-blue-50">
+    <div className="min-h-screen rr-page-bg">
       <Header />
       <div className="container mx-auto max-w-6xl px-4 py-8">
         <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -56,7 +56,7 @@ const HelpseekerDashboard = () => {
         {items === null ? (
           <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-red-600" /></div>
         ) : active ? (
-          <Card className="mb-8 border-blue-200 bg-blue-50/60 shadow-md">
+          <Card className="mb-8 border-blue-200 bg-blue-50/60 shadow-soft">
             <CardContent className="flex flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
               <div className="flex items-center gap-4">
                 {(() => { const d = domainInfo(active.domain); return <span className={`flex h-14 w-14 items-center justify-center rounded-full ${d.bg}`}><d.icon className={`h-7 w-7 ${d.color}`} /></span>; })()}
@@ -72,7 +72,7 @@ const HelpseekerDashboard = () => {
             </CardContent>
           </Card>
         ) : (
-          <Card className="mb-8 overflow-hidden border-0 bg-gradient-to-r from-red-600 to-rose-600 text-white shadow-xl">
+          <Card className="mb-8 overflow-hidden border-0 bg-gradient-to-r from-red-600 to-rose-600 text-white shadow-lift">
             <CardContent className="flex flex-col items-center gap-6 p-8 md:flex-row md:justify-between">
               <div>
                 <h2 className="text-2xl font-bold">Need help right now?</h2>
@@ -80,7 +80,7 @@ const HelpseekerDashboard = () => {
               </div>
               <button
                 onClick={() => navigate('/emergency-help')}
-                className="relative flex h-32 w-32 shrink-0 flex-col items-center justify-center rounded-full bg-white text-red-600 shadow-2xl transition hover:scale-105 focus:outline-none focus:ring-4 focus:ring-white/60"
+                className="relative flex h-32 w-32 shrink-0 flex-col items-center justify-center rounded-full bg-white text-red-600 shadow-2xl transition hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-white/60"
               >
                 <span className="absolute inset-0 animate-ping rounded-full bg-white/40" />
                 <Siren className="h-10 w-10" />
@@ -102,7 +102,7 @@ const HelpseekerDashboard = () => {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
-          <Card className="lg:col-span-2">
+          <Card className="min-w-0 lg:col-span-2">
             <CardHeader><CardTitle className="flex items-center gap-2"><History className="h-5 w-5" />Request history</CardTitle></CardHeader>
             <CardContent>
               {past.length === 0 ? (
@@ -114,7 +114,7 @@ const HelpseekerDashboard = () => {
                     return (
                       <li key={r._id}>
                         <Link to={`/track/${r._id}`} className="flex items-center gap-3 py-3 hover:bg-slate-50">
-                          <span className={`flex h-10 w-10 items-center justify-center rounded-full ${d.bg}`}><d.icon className={`h-5 w-5 ${d.color}`} /></span>
+                          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${d.bg}`}><d.icon className={`h-5 w-5 ${d.color}`} /></span>
                           <div className="min-w-0 flex-1">
                             <p className="font-medium">{d.label}</p>
                             <p className="truncate text-sm text-slate-500">{r.assignedTo ? `Helped by ${r.assignedTo.name}` : r.description || 'No volunteer assigned'} · {timeAgo(r.createdAt)}</p>
